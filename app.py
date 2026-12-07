@@ -5,11 +5,32 @@ import os
 
 app = Flask(__name__)
 app.secret_key = os.environ.get('SECRET_KEY', secrets.token_hex(16))  # Para sesiones seguras
-# En producción (Render) definir DATABASE_URL; en local usa MySQL por defecto
-app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get(
-    'DATABASE_URL',
-    'mysql://root:TURING@localhost/odontologia'
-)
+
+
+def _resolver_database_uri():
+    """Prioridad: DATABASE_URL > MySQL local disponible > SQLite local."""
+    url = os.environ.get('DATABASE_URL')
+    if url:
+        return url
+    mysql_url = 'mysql://root:TURING@localhost/odontologia'
+    try:
+        import pymysql
+        conn = pymysql.connect(host='localhost', user='root', password='TURING',
+                               database='odontologia', connect_timeout=3)
+        conn.close()
+        return mysql_url
+    except Exception:
+        return None
+
+
+_db_uri = _resolver_database_uri()
+if _db_uri is None:
+    os.makedirs(app.instance_path, exist_ok=True)
+    _sqlite_path = os.path.join(app.instance_path, 'odontologia.db').replace('\\', '/')
+    _db_uri = 'sqlite:///' + _sqlite_path
+    print('⚠️  MySQL no disponible; usando SQLite en', _sqlite_path)
+
+app.config['SQLALCHEMY_DATABASE_URI'] = _db_uri
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 db.init_app(app)
 
