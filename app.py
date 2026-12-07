@@ -1,12 +1,25 @@
-from flask import Flask, render_template, redirect, url_for, session, request, flash
+from flask import Flask, render_template, redirect, url_for, session, request, flash, jsonify
 from db import db
 import secrets
+import os
 
 app = Flask(__name__)
-app.secret_key = secrets.token_hex(16)  # Para sesiones seguras
-app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql://root:TURING@localhost/odontologia'
+app.secret_key = os.environ.get('SECRET_KEY', secrets.token_hex(16))  # Para sesiones seguras
+# En producción (Render) definir DATABASE_URL; en local usa MySQL por defecto
+app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get(
+    'DATABASE_URL',
+    'mysql://root:TURING@localhost/odontologia'
+)
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 db.init_app(app)
+
+
+# Healthcheck ligero para el loader estático (sin BD ni autenticación)
+@app.route('/ping', methods=['GET', 'HEAD'])
+def ping():
+    response = jsonify({"status": "ok"})
+    response.headers['Access-Control-Allow-Origin'] = '*'
+    return response
 
 # IMPORTAR MODELOS
 from models import (Usuario, Paciente, Consulta, Cirugia, Ortodoncia, 
@@ -636,7 +649,9 @@ def internal_server_error(e):
 if __name__ == '__main__':
     # Crear las tablas de la base de datos al iniciar
     create_tables()
-    # Configurar para acceso desde otros dispositivos
-    # host='0.0.0.0' permite acceso desde cualquier IP en la red
-    # port=5000 es el puerto por defecto
-    app.run(debug=True, host='0.0.0.0', port=5000)
+    # Render define PORT automáticamente; en local usa 5000
+    app.run(
+        debug=os.environ.get('FLASK_DEBUG', 'false').lower() == 'true',
+        host='0.0.0.0',
+        port=int(os.environ.get('PORT', 5000))
+    )
