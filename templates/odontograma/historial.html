@@ -1,0 +1,938 @@
+{% extends "base.html" %}
+
+{% block title %}Historial Odontograma - {{ paciente.nombre_completo }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .paciente-info {
+        background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+        padding: 25px;
+        border-radius: 15px;
+        border-left: 5px solid #007bff;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        margin-bottom: 25px;
+    }
+    
+    .odontograma-card {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        margin-bottom: 20px;
+        overflow: hidden;
+        transition: transform 0.2s ease;
+    }
+    
+    .odontograma-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 25px rgba(0,0,0,0.15);
+    }
+    
+    .odontograma-header {
+        background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+        color: white;
+        padding: 20px;
+    }
+    
+    .odontograma-content {
+        padding: 20px;
+    }
+    
+    .diente-mini {
+        width: 25px;
+        height: 25px;
+        border-radius: 50%;
+        display: inline-block;
+        margin: 2px;
+        border: 1px solid #ddd;
+        position: relative;
+        font-size: 9px;
+        text-align: center;
+        line-height: 23px;
+        font-weight: bold;
+    }
+    
+    .diente-mini.sano { background-color: #2ECC71; color: white; }
+    .diente-mini.caries { background-color: #8B4513; color: white; }
+    .diente-mini.obturado { background-color: #C0C0C0; color: #333; }
+    .diente-mini.corona { background-color: #FFD700; color: #333; }
+    .diente-mini.endod { background-color: #FF6347; color: white; }
+    .diente-mini.extrac { background-color: #FF0000; color: white; }
+    .diente-mini.implant { background-color: #4682B4; color: white; }
+    .diente-mini.ausente { background: transparent; border: 1px dashed #ffc107; color: #856404; }
+    
+    /* Estilos para los arcos dentales en el historial */
+    .dental-arc-history {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 20px auto;
+        padding: 25px;
+        background: linear-gradient(135deg, #f0f8ff 0%, #e8f4f8 100%);
+        border-radius: 50%;
+        max-width: 700px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    
+    .upper-arc-history {
+        border-bottom: 3px solid #dee2e6;
+    }
+    
+    .lower-arc-history {
+        border-top: 3px solid #dee2e6;
+    }
+    
+    /* Botones de dientes para historial (solo lectura) */
+    .tooth-btn-history {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        border: 2px solid #6c757d;
+        background-color: #ffffff;
+        font-weight: bold;
+        font-size: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+        cursor: help;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        position: relative;
+    }
+    
+    .tooth-btn-history:hover {
+        transform: scale(1.1);
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        z-index: 10;
+    }
+    
+    /* Estados para botones del historial */
+    .tooth-btn-history.tooth-sano {
+        background: linear-gradient(135deg, #2ECC71 0%, #27AE60 100%);
+        border-color: #28a745;
+        color: white;
+        box-shadow: 0 2px 8px rgba(46, 204, 113, 0.3);
+    }
+    
+    .tooth-btn-history.tooth-caries {
+        background: linear-gradient(135deg, #8B4513 0%, #654321 100%);
+        border-color: #dc3545;
+        color: white;
+        box-shadow: 0 2px 8px rgba(139, 69, 19, 0.3);
+    }
+    
+    .tooth-btn-history.tooth-obturado {
+        background: linear-gradient(135deg, #C0C0C0 0%, #A8A8A8 100%);
+        border-color: #6c757d;
+        color: #333;
+        box-shadow: 0 2px 8px rgba(192, 192, 192, 0.3);
+    }
+    
+    .tooth-btn-history.tooth-corona {
+        background: linear-gradient(135deg, #FFD700 0%, #DAA520 100%);
+        border-color: #ffc107;
+        color: #333;
+        box-shadow: 0 2px 8px rgba(255, 215, 0, 0.4);
+    }
+    
+    .tooth-btn-history.tooth-endod {
+        background: linear-gradient(135deg, #FF6347 0%, #DC143C 100%);
+        border-color: #dc3545;
+        color: white;
+        box-shadow: 0 2px 8px rgba(255, 99, 71, 0.3);
+    }
+    
+    .tooth-btn-history.tooth-extrac {
+        background: linear-gradient(135deg, #FF0000 0%, #B22222 100%);
+        border-color: #dc3545;
+        color: white;
+        opacity: 0.8;
+        box-shadow: 0 2px 8px rgba(255, 0, 0, 0.3);
+    }
+    
+    .tooth-btn-history.tooth-implant {
+        background: linear-gradient(135deg, #4682B4 0%, #2F4F4F 100%);
+        border-color: #17a2b8;
+        color: white;
+        box-shadow: 0 2px 8px rgba(70, 130, 180, 0.3);
+    }
+    
+    .tooth-btn-history.tooth-ausente {
+        background: transparent;
+        border: 2px dashed #ffc107;
+        color: #856404;
+        opacity: 0.7;
+        box-shadow: 0 2px 8px rgba(255, 193, 7, 0.2);
+    }
+    
+    .version-badge {
+        position: absolute;
+        top: 10px;
+        right: 15px;
+        background: rgba(255,255,255,0.2);
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: bold;
+    }
+    
+    .estadisticas {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 15px;
+        margin-top: 15px;
+    }
+    
+    .stat-item {
+        text-align: center;
+        padding: 10px;
+        background: #f8f9fa;
+        border-radius: 8px;
+    }
+    
+    .stat-number {
+        font-size: 24px;
+        font-weight: bold;
+        color: #007bff;
+    }
+    
+    .stat-label {
+        font-size: 12px;
+        color: #6c757d;
+        margin-top: 5px;
+    }
+    
+    .timeline {
+        position: relative;
+        padding-left: 30px;
+    }
+    
+    .timeline::before {
+        content: '';
+        position: absolute;
+        left: 15px;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: linear-gradient(to bottom, #007bff, #0056b3);
+    }
+    
+    .timeline-item {
+        position: relative;
+        margin-bottom: 30px;
+    }
+    
+    .timeline-marker {
+        position: absolute;
+        left: -23px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #007bff;
+        border: 3px solid white;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+    
+    .no-historial {
+        text-align: center;
+        padding: 60px 20px;
+        color: #6c757d;
+    }
+    
+    .btn-floating {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+        color: white;
+        border: none;
+        box-shadow: 0 4px 20px rgba(0,123,255,0.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        transition: transform 0.2s ease;
+        z-index: 1000;
+    }
+    
+    .btn-floating:hover {
+        transform: scale(1.1);
+        color: white;
+    }
+    
+    /* Responsive design mejorado */
+    
+    /* Large screens */
+    @media (min-width: 1200px) {
+        .dental-arc-history {
+            max-width: 800px;
+            padding: 30px;
+        }
+        .tooth-btn-history {
+            width: 55px;
+            height: 55px;
+            font-size: 13px;
+        }
+    }
+    
+    /* Medium screens (tablets) */
+    @media (max-width: 1199px) {
+        .dental-arc-history {
+            max-width: 650px;
+            padding: 25px;
+            gap: 5px;
+        }
+        .tooth-btn-history {
+            width: 48px;
+            height: 48px;
+            font-size: 11px;
+        }
+        .estadisticas {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+    
+    /* Small tablets */
+    @media (max-width: 991px) {
+        .container-fluid {
+            padding-left: 15px;
+            padding-right: 15px;
+        }
+        .paciente-info {
+            text-align: center;
+            padding: 20px;
+        }
+        .paciente-info .col-md-4 {
+            margin-top: 15px;
+        }
+        .paciente-info .btn {
+            width: 100%;
+            margin: 5px 0;
+        }
+        .dental-arc-history {
+            max-width: 580px;
+            padding: 22px;
+            gap: 4px;
+        }
+        .tooth-btn-history {
+            width: 44px;
+            height: 44px;
+            font-size: 10px;
+        }
+        .estadisticas {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+    
+    /* Mobile landscape and tablets portrait */
+    @media (max-width: 768px) {
+        .paciente-info h3 {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+        }
+        .paciente-info .row.g-2 {
+            font-size: 0.85rem;
+        }
+        .paciente-info .btn {
+            font-size: 0.9rem;
+            padding: 8px 16px;
+        }
+        
+        .dental-arc-history {
+            max-width: 500px;
+            padding: 20px;
+            gap: 4px;
+        }
+        
+        .tooth-btn-history {
+            width: 38px;
+            height: 38px;
+            font-size: 9px;
+            border-width: 1.5px;
+        }
+        
+        .odontograma-content {
+            padding: 15px;
+        }
+        
+        .odontograma-header {
+            padding: 15px;
+        }
+        
+        .odontograma-header h5 {
+            font-size: 1.1rem;
+        }
+        
+        .btn-floating {
+            width: 50px;
+            height: 50px;
+            font-size: 18px;
+            bottom: 20px;
+            right: 20px;
+        }
+        
+        .estadisticas {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        
+        .stat-item {
+            padding: 8px;
+        }
+        
+        .timeline {
+            padding-left: 25px;
+        }
+    }
+    
+    /* Mobile portrait */
+    @media (max-width: 576px) {
+        .container-fluid {
+            padding-left: 10px;
+            padding-right: 10px;
+        }
+        
+        .paciente-info {
+            padding: 15px;
+        }
+        
+        .paciente-info h3 {
+            font-size: 1.2rem;
+        }
+        
+        .paciente-info .row.g-2 {
+            font-size: 0.8rem;
+        }
+        
+        .paciente-info .row.g-2 .col {
+            margin-bottom: 8px;
+        }
+        
+        .paciente-info .btn {
+            font-size: 0.85rem;
+            padding: 8px 12px;
+            margin: 3px 0;
+        }
+        
+        .dental-arc-history {
+            max-width: 380px;
+            padding: 15px;
+            gap: 2px;
+            border-radius: 40px;
+        }
+        
+        .tooth-btn-history {
+            width: 32px;
+            height: 32px;
+            font-size: 8px;
+            border-width: 1px;
+            margin: 1px;
+        }
+        
+        .tooth-btn-history:hover {
+            transform: scale(1.1);
+        }
+        
+        .odontograma-card {
+            margin-bottom: 15px;
+        }
+        
+        .odontograma-header {
+            padding: 12px;
+        }
+        
+        .odontograma-header h5 {
+            font-size: 1rem;
+            margin-bottom: 8px;
+        }
+        
+        .odontograma-header small {
+            font-size: 0.75rem;
+        }
+        
+        .odontograma-content {
+            padding: 12px;
+        }
+        
+        .odontograma-content h6 {
+            font-size: 0.95rem;
+        }
+        
+        .btn-floating {
+            width: 45px;
+            height: 45px;
+            font-size: 16px;
+            bottom: 15px;
+            right: 15px;
+        }
+        
+        .estadisticas {
+            grid-template-columns: 1fr;
+            gap: 8px;
+        }
+        
+        .stat-item {
+            padding: 6px;
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 18px;
+        }
+        
+        .stat-label {
+            font-size: 11px;
+        }
+        
+        .timeline {
+            padding-left: 20px;
+        }
+        
+        .timeline-marker {
+            left: -18px;
+            width: 12px;
+            height: 12px;
+        }
+        
+        .badge {
+            font-size: 0.7rem;
+            padding: 3px 6px;
+        }
+    }
+    
+    /* Extra small devices */
+    @media (max-width: 400px) {
+        .dental-arc-history {
+            max-width: 320px;
+            padding: 12px;
+            gap: 1px;
+        }
+        
+        .tooth-btn-history {
+            width: 28px;
+            height: 28px;
+            font-size: 7px;
+        }
+        
+        .paciente-info h3 {
+            font-size: 1.1rem;
+        }
+        
+        .odontograma-header h5 {
+            font-size: 0.9rem;
+        }
+        
+        .btn-floating {
+            width: 40px;
+            height: 40px;
+            font-size: 14px;
+            bottom: 10px;
+            right: 10px;
+        }
+        
+        .stat-number {
+            font-size: 16px;
+        }
+        
+        .stat-label {
+            font-size: 10px;
+        }
+    }
+    
+    /* Landscape orientation adjustments */
+    @media (max-height: 500px) and (orientation: landscape) {
+        .dental-arc-history {
+            padding: 10px;
+            margin: 8px auto;
+        }
+        
+        .paciente-info {
+            padding: 10px;
+        }
+        
+        .odontograma-content {
+            padding: 10px;
+        }
+        
+        .btn-floating {
+            bottom: 10px;
+            right: 10px;
+        }
+    }
+    
+    /* Modal responsive */
+    @media (max-width: 576px) {
+        .modal-dialog {
+            margin: 5px;
+        }
+        
+        .modal-dialog.modal-lg {
+            max-width: calc(100% - 10px);
+        }
+        
+        .modal-body {
+            padding: 15px;
+        }
+        
+        .modal-header {
+            padding: 12px 15px;
+        }
+        
+        .modal-footer {
+            padding: 12px 15px;
+        }
+        
+        .card {
+            margin-bottom: 10px;
+        }
+        
+        .card-body {
+            padding: 10px;
+        }
+        
+        .card h3 {
+            font-size: 1.2rem;
+        }
+        
+        .card p {
+            font-size: 0.85rem;
+            margin-bottom: 4px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Información del paciente -->
+    <div class="paciente-info">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h3 class="mb-2">
+                    <i class="fas fa-history text-primary me-2"></i>
+                    Historial de {{ paciente.nombre_completo }}
+                </h3>
+                <div class="row text-muted small g-2">
+                    <div class="col">Edad: <strong>{{ paciente.edad }} años</strong></div>
+                    <div class="col">Documento: <strong>{{ paciente.cedula or 'N/A' }}</strong></div>
+                    <div class="col">Total de versiones: <strong>{{ odontogramas|length }}</strong></div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="btn-group-responsive d-md-flex justify-content-md-end">
+                    <button class="btn btn-info me-md-2" onclick="mostrarEstadisticasGenerales()">
+                        <i class="fas fa-chart-pie me-2"></i>
+                        <span class="d-none d-sm-inline">Estadísticas</span>
+                        <span class="d-inline d-sm-none">Stats</span>
+                    </button>
+                    <a href="{{ url_for('odontograma_paciente', paciente_id=paciente.id) }}" class="btn btn-primary me-md-2">
+                        <i class="fas fa-edit me-2"></i>
+                        <span class="d-none d-sm-inline">Editar Odontograma</span>
+                        <span class="d-inline d-sm-none">Editar</span>
+                    </a>
+                    <a href="{{ url_for('detalle_paciente', id=paciente.id) }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-user me-2"></i>
+                        <span class="d-none d-sm-inline">Ver Paciente</span>
+                        <span class="d-inline d-sm-none">Paciente</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if odontogramas %}
+    <!-- Timeline de odontogramas -->
+    <div class="timeline">
+        {% for odontograma in odontogramas %}
+        <div class="timeline-item">
+            <div class="timeline-marker"></div>
+            <div class="odontograma-card">
+                <div class="odontograma-header">
+                    <div class="row align-items-center">
+                        <div class="col-md-6">
+                            <h5 class="mb-1">
+                                <i class="fas fa-tooth me-2"></i>
+                                Odontograma Versión {{ odontograma.version }}
+                            </h5>
+                            <small class="opacity-75">
+                                {% if odontograma.fecha_actualizacion %}
+                                    Actualizado: {{ odontograma.fecha_actualizacion.strftime('%d/%m/%Y a las %H:%M') }}
+                                {% else %}
+                                    Creado: {{ odontograma.fecha_creacion.strftime('%d/%m/%Y a las %H:%M') }}
+                                {% endif %}
+                            </small>
+                        </div>
+                        <div class="col-md-6 text-end">
+                            <span class="badge bg-light text-dark">
+                                <i class="fas fa-user me-1"></i>{{ odontograma.odontologo.nombre_completo }}
+                            </span>
+                            {% if loop.first %}
+                            <span class="badge bg-success ms-2">Actual</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="odontograma-content">
+                    {% if odontograma.detalles %}
+                    <!-- Vista completa del odontograma -->
+                    <div class="mb-3">
+                        <h6 class="mb-3">Estado de los dientes:</h6>
+                        
+                        <!-- Arco dental superior -->
+                        <div class="text-center mb-4">
+                            <small class="text-muted d-block mb-2"><i class="fas fa-chevron-up me-1"></i>Arco Superior</small>
+                            <div class="dental-arc-history upper-arc-history">
+                                {% for diente_num in [18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28] %}
+                                    {% set detalle = odontograma.detalles|selectattr('diente.numero', 'equalto', diente_num)|first %}
+                                    {% if detalle %}
+                                        {% set estado = estados_dentales.get(detalle.estado_dental_id) %}
+                                        {% set clase_estado = {'SANO': 'sano', 'CARIES': 'caries', 'OBTUR': 'obturado', 'CORONA': 'corona', 'ENDOD': 'endod', 'EXTRAC': 'extrac', 'IMPLANT': 'implant', 'AUSENT': 'ausente'}.get(estado.codigo, 'sano') if estado else 'sano' %}
+                                        <button class="tooth-btn-history tooth-{{ clase_estado }}" 
+                                                title="{{ detalle.diente.nombre }} - {{ estado.nombre if estado else 'Sano' }}{% if detalle.observaciones %} | {{ detalle.observaciones }}{% endif %}" 
+                                                data-toggle="tooltip" data-bs-toggle="tooltip">
+                                            {{ diente_num }}
+                                        </button>
+                                    {% else %}
+                                        <button class="tooth-btn-history tooth-sano" title="Diente {{ diente_num }} - Sin registro">
+                                            {{ diente_num }}
+                                        </button>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                        
+                        <!-- Arco dental inferior -->
+                        <div class="text-center">
+                            <small class="text-muted d-block mb-2"><i class="fas fa-chevron-down me-1"></i>Arco Inferior</small>
+                            <div class="dental-arc-history lower-arc-history">
+                                {% for diente_num in [31,32,33,34,35,36,37,38,41,42,43,44,45,46,47,48] %}
+                                    {% set detalle = odontograma.detalles|selectattr('diente.numero', 'equalto', diente_num)|first %}
+                                    {% if detalle %}
+                                        {% set estado = estados_dentales.get(detalle.estado_dental_id) %}
+                                        {% set clase_estado = {'SANO': 'sano', 'CARIES': 'caries', 'OBTUR': 'obturado', 'CORONA': 'corona', 'ENDOD': 'endod', 'EXTRAC': 'extrac', 'IMPLANT': 'implant', 'AUSENT': 'ausente'}.get(estado.codigo, 'sano') if estado else 'sano' %}
+                                        <button class="tooth-btn-history tooth-{{ clase_estado }}" 
+                                                title="{{ detalle.diente.nombre }} - {{ estado.nombre if estado else 'Sano' }}{% if detalle.observaciones %} | {{ detalle.observaciones }}{% endif %}" 
+                                                data-toggle="tooltip" data-bs-toggle="tooltip">
+                                            {{ diente_num }}
+                                        </button>
+                                    {% else %}
+                                        <button class="tooth-btn-history tooth-sano" title="Diente {{ diente_num }} - Sin registro">
+                                            {{ diente_num }}
+                                        </button>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Estadísticas del odontograma con colores -->
+                    <div class="estadisticas">
+                        {% set dientes_por_estado = {} %}
+                        {% set estado_colors = {
+                            'Sano': '#2ECC71',
+                            'Caries': '#8B4513', 
+                            'Obturado': '#C0C0C0',
+                            'Corona': '#FFD700',
+                            'Endodoncia': '#FF6347',
+                            'Extraído': '#FF0000',
+                            'Implante': '#4682B4',
+                            'Ausente': '#ffc107'
+                        } %}
+                        
+                        {% for detalle in odontograma.detalles %}
+                            {% set estado = estados_dentales.get(detalle.estado_dental_id) %}
+                            {% if estado %}
+                                {% if dientes_por_estado.update({estado.nombre: dientes_por_estado.get(estado.nombre, 0) + 1}) %}{% endif %}
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% for nombre_estado, cantidad in dientes_por_estado.items() %}
+                        <div class="stat-item" style="border-left: 4px solid {{ estado_colors.get(nombre_estado, '#007bff') }}">
+                            <div class="stat-number" style="color: {{ estado_colors.get(nombre_estado, '#007bff') }}">{{ cantidad }}</div>
+                            <div class="stat-label">
+                                <i class="fas fa-tooth me-1" style="color: {{ estado_colors.get(nombre_estado, '#007bff') }}"></i>
+                                {{ nombre_estado }}{{ 's' if cantidad != 1 else '' }}
+                            </div>
+                        </div>
+                        {% endfor %}
+                        
+                        <div class="stat-item" style="border-left: 4px solid #007bff">
+                            <div class="stat-number" style="color: #007bff">{{ odontograma.detalles|length }}</div>
+                            <div class="stat-label">
+                                <i class="fas fa-chart-bar me-1" style="color: #007bff"></i>
+                                Total Registrados
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {% if odontograma.notas %}
+                    <div class="mt-3">
+                        <h6>Notas del odontólogo:</h6>
+                        <p class="text-muted small">{{ odontograma.notas }}</p>
+                    </div>
+                    {% endif %}
+                    
+                    {% else %}
+                    <div class="text-center text-muted py-3">
+                        <i class="fas fa-inbox fa-2x mb-2"></i>
+                        <p>No hay detalles registrados en esta versión</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    {% else %}
+    <div class="no-historial">
+        <i class="fas fa-history fa-4x mb-4"></i>
+        <h4 class="text-muted mb-3">Sin historial de odontogramas</h4>
+        <p class="text-muted mb-4">
+            Este paciente aún no tiene odontogramas registrados.<br>
+            Crea el primer odontograma para comenzar el seguimiento dental.
+        </p>
+        <a href="{{ url_for('odontograma_paciente', paciente_id=paciente.id) }}" class="btn btn-primary btn-lg">
+            <i class="fas fa-plus me-2"></i>Crear Primer Odontograma
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Botón flotante para crear nuevo odontograma -->
+<a href="{{ url_for('odontograma_paciente', paciente_id=paciente.id) }}" class="btn-floating" title="Editar odontograma actual">
+    <i class="fas fa-edit"></i>
+</a>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+$(document).ready(function() {
+    // Inicializar todos los tooltips
+    $('[title]').tooltip({
+        placement: 'top',
+        trigger: 'hover'
+    });
+    
+    $('[data-bs-toggle="tooltip"]').tooltip({
+        placement: 'top',
+        trigger: 'hover'
+    });
+    
+    // Animar la entrada de las cards
+    $('.odontograma-card').each(function(index) {
+        $(this).hide().delay(index * 150).fadeIn(500);
+    });
+    
+    // Efecto hover para los botones de dientes en el historial
+    $('.tooth-btn-history').hover(
+        function() {
+            $(this).css('transform', 'scale(1.15)');
+        },
+        function() {
+            $(this).css('transform', 'scale(1)');
+        }
+    );
+});
+
+function mostrarEstadisticasGenerales() {
+    // Calcular estadísticas globales de todos los odontogramas
+    const estadisticasGlobales = {};
+    let totalDientes = 0;
+    
+    $('.odontograma-card').each(function() {
+        $(this).find('.stat-item').each(function() {
+            const texto = $(this).find('.stat-label').text().trim();
+            const numero = parseInt($(this).find('.stat-number').text());
+            
+            if (texto !== 'Total Registrados') {
+                if (!estadisticasGlobales[texto]) {
+                    estadisticasGlobales[texto] = 0;
+                }
+                estadisticasGlobales[texto] += numero;
+                totalDientes += numero;
+            }
+        });
+    });
+    
+    // Crear contenido del modal
+    let contenidoModal = `
+        <div class="row mb-4">
+            <div class="col-12 text-center">
+                <h4><i class="fas fa-chart-pie text-primary me-2"></i>Estadísticas Globales del Paciente</h4>
+                <p class="text-muted">Resumen de {{ odontogramas|length }} versión{% if odontogramas|length != 1 %}es{% endif %} del odontograma</p>
+            </div>
+        </div>
+        <div class="row g-3">`;
+    
+    // Calcular porcentajes y añadir elementos
+    Object.entries(estadisticasGlobales).forEach(([estado, cantidad]) => {
+        const porcentaje = totalDientes > 0 ? (cantidad / totalDientes * 100).toFixed(1) : 0;
+        const colorMap = {
+            'Sanos': '#2ECC71', 'Caries': '#8B4513', 'Obturados': '#C0C0C0',
+            'Coronas': '#FFD700', 'Endodoncias': '#FF6347', 'Extraídos': '#FF0000',
+            'Implantes': '#4682B4', 'Ausentes': '#ffc107'
+        };
+        const color = colorMap[estado] || '#007bff';
+        
+        contenidoModal += `
+            <div class="col-md-6">
+                <div class="card h-100" style="border-left: 4px solid ${color}">
+                    <div class="card-body text-center">
+                        <h3 style="color: ${color}">${cantidad}</h3>
+                        <p class="mb-1">${estado}</p>
+                        <small class="text-muted">${porcentaje}% del total</small>
+                    </div>
+                </div>
+            </div>`;
+    });
+    
+    contenidoModal += `
+        </div>
+        <div class="row mt-4">
+            <div class="col-12 text-center">
+                <div class="card bg-primary text-white">
+                    <div class="card-body">
+                        <h3>${totalDientes}</h3>
+                        <p class="mb-0">Total de Dientes Registrados</p>
+                    </div>
+                </div>
+            </div>
+        </div>`;
+    
+    // Mostrar modal con las estadísticas
+    const modal = `
+        <div class="modal fade" id="estadisticasModal" tabindex="-1">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header bg-primary text-white">
+                        <h5 class="modal-title">Estadísticas del Paciente</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        ${contenidoModal}
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                    </div>
+                </div>
+            </div>
+        </div>`;
+    
+    // Remover modal anterior si existe y crear nuevo
+    $('#estadisticasModal').remove();
+    $('body').append(modal);
+    $('#estadisticasModal').modal('show');
+    
+    // Limpiar modal cuando se cierre
+    $('#estadisticasModal').on('hidden.bs.modal', function() {
+        $(this).remove();
+    });
+});
+</script>
+{% endblock %}

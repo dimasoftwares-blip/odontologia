@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+
+{% block title %}Crear Recordatorio - DimaOdontologia{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0"><i class="fas fa-bell text-warning me-2"></i>Crear Recordatorio</h1>
+    <div>
+        <a href="{{ url_for('listar_recordatorios') }}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Volver a Recordatorios
+        </a>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <form method="POST">
+            <div class="row g-4">
+                <!-- Selección de Paciente -->
+                <div class="col-md-6">
+                    <label for="paciente_id" class="form-label">
+                        <i class="fas fa-user me-1"></i>Paciente *
+                    </label>
+                    <select class="form-select" id="paciente_id" name="paciente_id" required>
+                        <option value="">Seleccionar paciente...</option>
+                        {% for paciente in pacientes %}
+                        <option value="{{ paciente.id }}">
+                            {{ paciente.nombre_completo }} - {{ paciente.telefono or paciente.email or 'Sin contacto' }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Consulta Relacionada (opcional) -->
+                <div class="col-md-6">
+                    <label for="consulta_id" class="form-label">
+                        <i class="fas fa-calendar-check me-1"></i>Consulta Relacionada
+                    </label>
+                    <select class="form-select" id="consulta_id" name="consulta_id">
+                        <option value="">Sin consulta específica</option>
+                        <!-- Se llenarán dinámicamente según el paciente seleccionado -->
+                    </select>
+                    <div class="form-text">Opcional: Relacionar con una consulta específica</div>
+                </div>
+
+                <!-- Tipo de Recordatorio -->
+                <div class="col-md-4">
+                    <label for="tipo" class="form-label">
+                        <i class="fas fa-tag me-1"></i>Tipo de Recordatorio *
+                    </label>
+                    <select class="form-select" id="tipo" name="tipo" required>
+                        <option value="">Seleccionar tipo...</option>
+                        <option value="cita">Recordatorio de Cita</option>
+                        <option value="seguimiento">Seguimiento Post-Tratamiento</option>
+                        <option value="control">Control Periódico</option>
+                        <option value="medicamento">Tomar Medicamento</option>
+                        <option value="higiene">Recomendaciones de Higiene</option>
+                        <option value="pago">Recordatorio de Pago</option>
+                        <option value="otro">Otro</option>
+                    </select>
+                </div>
+
+                <!-- Método de Contacto -->
+                <div class="col-md-4">
+                    <label for="metodo" class="form-label">
+                        <i class="fas fa-paper-plane me-1"></i>Método de Contacto *
+                    </label>
+                    <select class="form-select" id="metodo" name="metodo" required>
+                        <option value="">Seleccionar método...</option>
+                        <option value="email">Email</option>
+                        <option value="sms">SMS</option>
+                        <option value="telefono">Llamada Telefónica</option>
+                        <option value="whatsapp">WhatsApp</option>
+                    </select>
+                </div>
+
+                <!-- Fecha y Hora Programada -->
+                <div class="col-md-4">
+                    <label for="fecha_programada" class="form-label">
+                        <i class="fas fa-clock me-1"></i>Fecha y Hora *
+                    </label>
+                    <input type="datetime-local" class="form-control" id="fecha_programada" name="fecha_programada" required>
+                    <div class="form-text">Cuándo enviar el recordatorio</div>
+                </div>
+
+                <!-- Mensaje del Recordatorio -->
+                <div class="col-12">
+                    <label for="mensaje" class="form-label">
+                        <i class="fas fa-comment me-1"></i>Mensaje del Recordatorio *
+                    </label>
+                    <textarea class="form-control" id="mensaje" name="mensaje" rows="4" placeholder="Escriba el mensaje del recordatorio..." required></textarea>
+                    <div class="form-text">
+                        <small>
+                            <strong>Variables disponibles:</strong>
+                            {nombre} - Nombre del paciente, {fecha} - Fecha de la cita, {hora} - Hora de la cita
+                        </small>
+                    </div>
+                </div>
+
+                <!-- Mensajes Predefinidos -->
+                <div class="col-12">
+                    <label class="form-label">
+                        <i class="fas fa-list me-1"></i>Mensajes Predefinidos
+                    </label>
+                    <div class="row g-2">
+                        <div class="col-md-6">
+                            <button type="button" class="btn btn-outline-info btn-sm w-100" onclick="usarMensajePredefinido('cita')">
+                                Recordatorio de Cita
+                            </button>
+                        </div>
+                        <div class="col-md-6">
+                            <button type="button" class="btn btn-outline-info btn-sm w-100" onclick="usarMensajePredefinido('control')">
+                                Control Periódico
+                            </button>
+                        </div>
+                        <div class="col-md-6">
+                            <button type="button" class="btn btn-outline-info btn-sm w-100" onclick="usarMensajePredefinido('seguimiento')">
+                                Seguimiento Post-Tratamiento
+                            </button>
+                        </div>
+                        <div class="col-md-6">
+                            <button type="button" class="btn btn-outline-info btn-sm w-100" onclick="usarMensajePredefinido('medicamento')">
+                                Tomar Medicamento
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="my-4">
+
+            <div class="d-flex justify-content-end gap-2">
+                <a href="{{ url_for('listar_recordatorios') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-times me-2"></i>Cancelar
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save me-2"></i>Programar Recordatorio
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Mensajes predefinidos
+const mensajesPredefinidos = {
+    cita: "Hola {nombre}, le recordamos su cita odontológica programada para el {fecha} a las {hora}. Por favor confirme su asistencia. Gracias.",
+    control: "Estimado/a {nombre}, es momento de su control odontológico periódico. Por favor agende su cita lo antes posible para mantener su salud dental.",
+    seguimiento: "Hola {nombre}, ¿cómo se encuentra después de su último tratamiento? Le recordamos seguir las indicaciones dadas. Ante cualquier molestia, no dude en contactarnos.",
+    medicamento: "Estimado/a {nombre}, recuerde tomar su medicación según las indicaciones. Es importante seguir el tratamiento completo para una mejor recuperación."
+};
+
+function usarMensajePredefinido(tipo) {
+    document.getElementById('mensaje').value = mensajesPredefinidos[tipo];
+    document.getElementById('tipo').value = tipo;
+}
+
+// Cargar consultas cuando se selecciona un paciente
+document.getElementById('paciente_id').addEventListener('change', function() {
+    const pacienteId = this.value;
+    const consultaSelect = document.getElementById('consulta_id');
+    
+    // Limpiar opciones existentes
+    consultaSelect.innerHTML = '<option value="">Sin consulta específica</option>';
+    
+    if (pacienteId) {
+        // Aquí podrías hacer una llamada AJAX para cargar las consultas del paciente
+        // fetch(`/pacientes/${pacienteId}/consultas`)
+        // Por ahora, dejamos solo la opción por defecto
+    }
+});
+
+// Validar método de contacto según el paciente
+document.getElementById('paciente_id').addEventListener('change', function() {
+    const pacienteId = this.value;
+    if (pacienteId) {
+        // Aquí podrías validar qué métodos de contacto están disponibles para el paciente
+        // según si tiene email, teléfono, etc.
+    }
+});
+
+// Establecer fecha mínima como ahora
+document.addEventListener('DOMContentLoaded', function() {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    const hours = String(now.getHours()).padStart(2, '0');
+    const minutes = String(now.getMinutes()).padStart(2, '0');
+    
+    const minDateTime = `${year}-${month}-${day}T${hours}:${minutes}`;
+    document.getElementById('fecha_programada').min = minDateTime;
+});
+
+// Actualizar mensaje cuando cambia el tipo
+document.getElementById('tipo').addEventListener('change', function() {
+    const tipo = this.value;
+    const mensajeTextarea = document.getElementById('mensaje');
+    
+    if (tipo && mensajesPredefinidos[tipo] && !mensajeTextarea.value) {
+        mensajeTextarea.value = mensajesPredefinidos[tipo];
+    }
+});
+</script>
+{% endblock %}

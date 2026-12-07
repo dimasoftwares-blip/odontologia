@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Nuevo Consultorio - DimaOdontologia{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0"><i class="fas fa-building text-primary me-2"></i>Registrar Nuevo Consultorio</h1>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}">Inicio</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('listar_consultorios') }}">Consultorios</a></li>
+            <li class="breadcrumb-item active">Nuevo Consultorio</li>
+        </ol>
+    </nav>
+</div>
+
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <form method="POST">
+                    <!-- Información Básica -->
+                    <h5 class="border-bottom pb-2 mb-4">
+                        <i class="fas fa-info-circle text-primary me-2"></i>Información Básica
+                    </h5>
+                    
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="nombre" class="form-label">Nombre del Consultorio *</label>
+                            <input type="text" class="form-control" id="nombre" name="nombre" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="telefono" class="form-label">Teléfono</label>
+                            <input type="tel" class="form-control" id="telefono" name="telefono" placeholder="+1 234 567 8900">
+                        </div>
+                        <div class="col-12">
+                            <label for="direccion" class="form-label">Dirección *</label>
+                            <textarea class="form-control" id="direccion" name="direccion" rows="2" required></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="email" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="email" name="email" placeholder="info@consultorio.com">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="horario_atencion" class="form-label">Horario de Atención</label>
+                            <input type="text" class="form-control" id="horario_atencion" name="horario_atencion" placeholder="Lunes a Viernes 8:00-18:00">
+                        </div>
+                        <div class="col-12">
+                            <label for="especialidades" class="form-label">Especialidades</label>
+                            <textarea class="form-control" id="especialidades" name="especialidades" rows="3" 
+                                      placeholder="Odontología General, Ortodoncia, Cirugía Oral, etc."></textarea>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>Registrar Consultorio
+                        </button>
+                        <a href="{{ url_for('listar_consultorios') }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-times me-2"></i>Cancelar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

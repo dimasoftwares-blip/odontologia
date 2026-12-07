@@ -1,0 +1,280 @@
+{% extends "base.html" %}
+
+{% block title %}Historia Clínica #{{ historia.id }} - {{ historia.paciente.nombre_completo }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">
+        <i class="fas fa-file-medical text-primary me-2"></i>Historia Clínica #{{ historia.id }}
+        <span class="badge bg-{{ 'success' if historia.estado == 'activo' else 'secondary' }} ms-2">{{ historia.estado|title }}</span>
+    </h1>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}">Inicio</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('detalle_paciente', id=historia.paciente.id) }}">{{ historia.paciente.nombre_completo }}</a></li>
+            <li class="breadcrumb-item active">Historia #{{ historia.id }}</li>
+        </ol>
+    </nav>
+</div>
+
+<!-- Información del Paciente -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-bottom-0">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-user text-info me-2"></i>Información del Paciente
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-muted">Datos del Paciente</h6>
+                        <ul class="list-unstyled">
+                            <li><strong>Nombre:</strong> {{ historia.paciente.nombre_completo }}</li>
+                            <li><strong>Edad:</strong> {{ historia.paciente.edad }} años</li>
+                            <li><strong>Cédula:</strong> {{ historia.paciente.cedula or 'No registrada' }}</li>
+                            <li><strong>Teléfono:</strong> {{ historia.paciente.telefono or 'No registrado' }}</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-muted">Información Médica</h6>
+                        <ul class="list-unstyled">
+                            <li><strong>Alergias:</strong> {{ historia.paciente.alergias or 'Ninguna' }}</li>
+                            <li><strong>Medicamentos:</strong> {{ historia.paciente.medicamentos_actuales or 'Ninguno' }}</li>
+                            <li><strong>Enfermedades:</strong> {{ historia.paciente.enfermedades_sistemicas or 'Ninguna' }}</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-bottom-0">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-info-circle text-success me-2"></i>Información de la Historia
+                </h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li><strong>Creada:</strong> {{ historia.fecha_creacion.strftime('%d/%m/%Y %H:%M') }}</li>
+                    <li><strong>Odontólogo:</strong> {{ historia.odontologo.nombre_completo if historia.odontologo else 'No asignado' }}</li>
+                    <li><strong>Estado:</strong> <span class="badge bg-{{ 'success' if historia.estado == 'activo' else 'secondary' }}">{{ historia.estado|title }}</span></li>
+                    <li><strong>Observaciones:</strong> {{ observaciones|length }}</li>
+                </ul>
+                
+                <hr>
+                
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('nueva_observacion', id=historia.id) }}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-plus me-2"></i>Nueva Observación
+                    </a>
+                    <button class="btn btn-outline-info btn-sm" onclick="window.print()">
+                        <i class="fas fa-print me-2"></i>Imprimir Historia
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Contenido de la Historia Clínica -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <!-- Nav tabs -->
+        <ul class="nav nav-tabs" id="historiaTab" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="historia-tab" data-bs-toggle="tab" data-bs-target="#historia" type="button">
+                    <i class="fas fa-file-medical me-2"></i>Historia Clínica
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="observaciones-tab" data-bs-toggle="tab" data-bs-target="#observaciones-content" type="button">
+                    <i class="fas fa-comments me-2"></i>Observaciones ({{ observaciones|length }})
+                </button>
+            </li>
+        </ul>
+
+        <!-- Tab panes -->
+        <div class="tab-content mt-3" id="historiaTabContent">
+            <!-- Historia Clínica -->
+            <div class="tab-pane fade show active" id="historia" role="tabpanel">
+                <div class="row g-4">
+                    <!-- Motivo de Consulta -->
+                    <div class="col-12">
+                        <h6 class="text-primary border-bottom pb-2">
+                            <i class="fas fa-clipboard-list me-2"></i>Motivo de Consulta
+                        </h6>
+                        <p>{{ historia.motivo_consulta or 'No especificado' }}</p>
+                    </div>
+                    
+                    <!-- Antecedentes -->
+                    <div class="col-md-6">
+                        <h6 class="text-info border-bottom pb-2">
+                            <i class="fas fa-history me-2"></i>Antecedentes Personales
+                        </h6>
+                        <p>{{ historia.antecedentes_personales or 'No especificado' }}</p>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <h6 class="text-info border-bottom pb-2">
+                            <i class="fas fa-users me-2"></i>Antecedentes Familiares
+                        </h6>
+                        <p>{{ historia.antecedentes_familiares or 'No especificado' }}</p>
+                    </div>
+                    
+                    <!-- Examen Clínico -->
+                    <div class="col-12">
+                        <h6 class="text-warning border-bottom pb-2">
+                            <i class="fas fa-stethoscope me-2"></i>Examen Clínico
+                        </h6>
+                        <p>{{ historia.examen_clinico or 'No especificado' }}</p>
+                    </div>
+                    
+                    <!-- Diagnósticos -->
+                    <div class="col-md-6">
+                        <h6 class="text-danger border-bottom pb-2">
+                            <i class="fas fa-diagnoses me-2"></i>Diagnóstico Principal
+                        </h6>
+                        <p>{{ historia.diagnostico_principal or 'No especificado' }}</p>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <h6 class="text-danger border-bottom pb-2">
+                            <i class="fas fa-list me-2"></i>Diagnósticos Secundarios
+                        </h6>
+                        <p>{{ historia.diagnosticos_secundarios or 'No especificado' }}</p>
+                    </div>
+                    
+                    <!-- Plan de Tratamiento -->
+                    <div class="col-12">
+                        <h6 class="text-success border-bottom pb-2">
+                            <i class="fas fa-tasks me-2"></i>Plan de Tratamiento
+                        </h6>
+                        <p>{{ historia.plan_tratamiento or 'No especificado' }}</p>
+                    </div>
+                    
+                    <!-- Observaciones Generales -->
+                    {% if historia.observaciones_generales %}
+                    <div class="col-12">
+                        <h6 class="text-secondary border-bottom pb-2">
+                            <i class="fas fa-sticky-note me-2"></i>Observaciones Generales
+                        </h6>
+                        <p>{{ historia.observaciones_generales }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Observaciones -->
+            <div class="tab-pane fade" id="observaciones-content" role="tabpanel">
+                {% if observaciones %}
+                    <div class="timeline">
+                        {% for observacion in observaciones %}
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h6 class="card-title mb-0">
+                                        <span class="badge bg-{{ 'primary' if observacion.tipo == 'consulta' else ('success' if observacion.tipo == 'control' else ('warning' if observacion.tipo == 'seguimiento' else 'danger')) }}">
+                                            {{ observacion.tipo|title or 'General' }}
+                                        </span>
+                                        {{ observacion.fecha.strftime('%d/%m/%Y %H:%M') }}
+                                    </h6>
+                                    <small class="text-muted">
+                                        {% if observacion.odontologo %}
+                                            Dr. {{ observacion.odontologo.nombres }} {{ observacion.odontologo.apellidos }}
+                                        {% else %}
+                                            Sistema
+                                        {% endif %}
+                                    </small>
+                                </div>
+                                
+                                <div class="row g-3">
+                                    <div class="col-12">
+                                        <strong>Observación:</strong>
+                                        <p class="mb-2">{{ observacion.observacion }}</p>
+                                    </div>
+                                    
+                                    {% if observacion.tratamiento_realizado %}
+                                    <div class="col-md-6">
+                                        <strong>Tratamiento Realizado:</strong>
+                                        <p class="mb-2">{{ observacion.tratamiento_realizado }}</p>
+                                    </div>
+                                    {% endif %}
+                                    
+                                    {% if observacion.recomendaciones %}
+                                    <div class="col-md-6">
+                                        <strong>Recomendaciones:</strong>
+                                        <p class="mb-2">{{ observacion.recomendaciones }}</p>
+                                    </div>
+                                    {% endif %}
+                                    
+                                    {% if observacion.proxima_cita %}
+                                    <div class="col-12">
+                                        <strong>Próxima Cita:</strong> 
+                                        <span class="badge bg-info">{{ observacion.proxima_cita.strftime('%d/%m/%Y') }}</span>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-comments fa-3x text-muted mb-3"></i>
+                        <p class="text-muted mb-3">No hay observaciones registradas</p>
+                        <a href="{{ url_for('nueva_observacion', id=historia.id) }}" class="btn btn-primary">
+                            <i class="fas fa-plus me-2"></i>Agregar Primera Observación
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Función para imprimir solo el contenido de la historia
+function imprimirHistoria() {
+    const contenido = document.getElementById('historia').innerHTML;
+    const paciente = "{{ historia.paciente.nombre_completo }}";
+    const fecha = "{{ historia.fecha_creacion.strftime('%d/%m/%Y') }}";
+    
+    const ventanaImpresion = window.open('', '_blank');
+    ventanaImpresion.document.write(`
+        <html>
+            <head>
+                <title>Historia Clínica - ${paciente}</title>
+                <style>
+                    body { font-family: Arial, sans-serif; margin: 20px; }
+                    .header { text-align: center; border-bottom: 2px solid #333; padding-bottom: 20px; margin-bottom: 30px; }
+                    .section { margin-bottom: 20px; }
+                    .section h6 { color: #333; border-bottom: 1px solid #ccc; padding-bottom: 5px; }
+                    @media print { .no-print { display: none; } }
+                </style>
+            </head>
+            <body>
+                <div class="header">
+                    <h2>HISTORIA CLÍNICA ODONTOLÓGICA</h2>
+                    <h4>Paciente: ${paciente}</h4>
+                    <p>Fecha: ${fecha}</p>
+                </div>
+                ${contenido}
+                <div class="no-print" style="margin-top: 30px; text-align: center;">
+                    <button onclick="window.print()">Imprimir</button>
+                    <button onclick="window.close()">Cerrar</button>
+                </div>
+            </body>
+        </html>
+    `);
+    
+    ventanaImpresion.document.close();
+    ventanaImpresion.focus();
+}
+</script>
+{% endblock %}

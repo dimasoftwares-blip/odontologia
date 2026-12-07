@@ -1,0 +1,248 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - DimaOdontologia{% endblock %}
+
+{% block content %}
+<!-- Encabezado del Dashboard -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-2">Dashboard</h1>
+        <p class="text-muted">Bienvenido al sistema de gestión odontológica</p>
+    </div>
+    <div>
+        <div class="d-flex align-items-center">
+            <div class="me-3">
+                <span class="badge bg-secondary">{{ usuario.username }}</span>
+                <span class="badge bg-info">{{ rol|title }}</span>
+            </div>
+            <div class="dropdown">
+                <button class="btn btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                    <i class="fas fa-plus"></i> Acciones Rápidas
+                </button>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="{{ url_for('nuevo_paciente') }}"><i class="fas fa-user-plus"></i> Nuevo Paciente</a></li>
+                    <li><a class="dropdown-item" href="{{ url_for('nueva_consulta') }}"><i class="fas fa-calendar-plus"></i> Nueva Consulta</a></li>
+                    {% if rol == 'admin' %}
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="#"><i class="fas fa-user-md"></i> Nuevo Odontólogo</a></li>
+                    <li><a class="dropdown-item" href="#"><i class="fas fa-building"></i> Nuevo Consultorio</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Estadísticas Principales -->
+<div class="row g-4 mb-4">
+    <div class="col-xl-3 col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-shrink-0">
+                        <div class="bg-primary bg-gradient text-white rounded-circle p-3">
+                            <i class="fas fa-users fa-2x"></i>
+                        </div>
+                    </div>
+                    <div class="flex-grow-1 ms-3">
+                        <h3 class="mb-1">{{ pacientes }}</h3>
+                        <p class="text-muted mb-0">Pacientes Registrados</p>
+                        <small class="text-success"><i class="fas fa-arrow-up"></i> +5% este mes</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-shrink-0">
+                        <div class="bg-success bg-gradient text-white rounded-circle p-3">
+                            <i class="fas fa-calendar-check fa-2x"></i>
+                        </div>
+                    </div>
+                    <div class="flex-grow-1 ms-3">
+                        <h3 class="mb-1">{{ consultas }}</h3>
+                        <p class="text-muted mb-0">Consultas Realizadas</p>
+                        <small class="text-info"><i class="fas fa-clock"></i> {{ consultas_hoy }} hoy</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-shrink-0">
+                        <div class="bg-warning bg-gradient text-white rounded-circle p-3">
+                            <i class="fas fa-file-medical fa-2x"></i>
+                        </div>
+                    </div>
+                    <div class="flex-grow-1 ms-3">
+                        <h3 class="mb-1">{{ historias_clinicas }}</h3>
+                        <p class="text-muted mb-0">Historias Clínicas</p>
+                        <small class="text-warning"><i class="fas fa-file"></i> {{ historias_activas }} activas</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-shrink-0">
+                        <div class="bg-info bg-gradient text-white rounded-circle p-3">
+                            <i class="fas fa-x-ray fa-2x"></i>
+                        </div>
+                    </div>
+                    <div class="flex-grow-1 ms-3">
+                        <h3 class="mb-1">{{ radiografias }}</h3>
+                        <p class="text-muted mb-0">Radiografías</p>
+                        <small class="text-info"><i class="fas fa-image"></i> {{ radiografias_mes }} este mes</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Sección Principal -->
+<div class="row g-4">
+    <!-- Actividad Reciente -->
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-bottom-0 pb-0">
+                <h5 class="card-title mb-0"><i class="fas fa-clock text-primary me-2"></i>Actividad Reciente</h5>
+            </div>
+            <div class="card-body">
+                <div class="timeline">
+                    {% if consultas_recientes %}
+                        {% for consulta in consultas_recientes %}
+                        <div class="timeline-item d-flex align-items-start mb-3">
+                            <div class="timeline-marker bg-primary rounded-circle me-3 mt-1" style="width: 12px; height: 12px;"></div>
+                            <div class="timeline-content">
+                                <h6 class="mb-1">Consulta con {{ consulta.paciente.nombre_completo }}</h6>
+                                <p class="text-muted mb-1">{{ consulta.motivo }}</p>
+                                <small class="text-muted">{{ consulta.fecha.strftime('%d/%m/%Y %H:%M') }}</small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center text-muted py-4">
+                            <i class="fas fa-calendar-times fa-3x mb-3"></i>
+                            <p>No hay actividad reciente</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Panel de Acción -->
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-bottom-0 pb-0">
+                <h5 class="card-title mb-0"><i class="fas fa-tasks text-success me-2"></i>Acciones Rápidas</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('nuevo_paciente') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-user-plus me-2"></i>Registrar Nuevo Paciente
+                    </a>
+                    <a href="{{ url_for('nueva_consulta') }}" class="btn btn-outline-success">
+                        <i class="fas fa-calendar-plus me-2"></i>Programar Consulta
+                    </a>
+                    <a href="{{ url_for('listar_pacientes') }}" class="btn btn-outline-info">
+                        <i class="fas fa-search me-2"></i>Buscar Paciente
+                    </a>
+                    
+                    <!-- NUEVAS FUNCIONALIDADES AVANZADAS -->
+                    <hr class="my-3">
+                    <h6 class="text-muted mb-2">Herramientas Avanzadas</h6>
+                    <a href="{{ url_for('listar_recordatorios') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-bell me-2"></i>Recordatorios
+                    </a>
+                    <a href="{{ url_for('listar_planes_tratamiento') }}" class="btn btn-outline-success">
+                        <i class="fas fa-project-diagram me-2"></i>Planes de Tratamiento
+                    </a>
+                    <a href="{{ url_for('listar_alertas_medicas') }}" class="btn btn-outline-danger">
+                        <i class="fas fa-exclamation-triangle me-2"></i>Alertas Médicas
+                    </a>
+                    <a href="{{ url_for('listar_espera') }}" class="btn btn-outline-warning">
+                        <i class="fas fa-clock me-2"></i>Lista de Espera
+                    </a>
+                    
+                    {% if rol == 'admin' %}
+                    <hr class="my-3">
+                    <h6 class="text-muted mb-2">Administración</h6>
+                    <a href="#" class="btn btn-outline-warning">
+                        <i class="fas fa-user-md me-2"></i>Gestionar Odontólogos
+                    </a>
+                    <a href="#" class="btn btn-outline-secondary">
+                        <i class="fas fa-building me-2"></i>Gestionar Consultorios
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Sección de Reportes -->
+<div class="row g-4 mt-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-bottom-0">
+                <h5 class="card-title mb-0"><i class="fas fa-chart-bar text-warning me-2"></i>Reportes y Análisis</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <a href="{{ url_for('reporte', tipo='pacientes') }}" class="btn btn-outline-primary w-100">
+                            <i class="fas fa-users mb-2"></i><br>
+                            <strong>Reporte de Pacientes</strong><br>
+                            <small class="text-muted">Listado completo</small>
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="{{ url_for('reporte', tipo='consultas') }}" class="btn btn-outline-success w-100">
+                            <i class="fas fa-calendar-alt mb-2"></i><br>
+                            <strong>Reporte de Consultas</strong><br>
+                            <small class="text-muted">Historial de citas</small>
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="{{ url_for('reporte', tipo='cirugias') }}" class="btn btn-outline-warning w-100">
+                            <i class="fas fa-cut mb-2"></i><br>
+                            <strong>Reporte de Cirugías</strong><br>
+                            <small class="text-muted">Procedimientos</small>
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="{{ url_for('reporte', tipo='ortodoncia') }}" class="btn btn-outline-info w-100">
+                            <i class="fas fa-teeth mb-2"></i><br>
+                            <strong>Reporte de Ortodoncia</strong><br>
+                            <small class="text-muted">Tratamientos</small>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Auto-refresh de estadísticas cada 5 minutos
+    setTimeout(function() {
+        location.reload();
+    }, 300000);
+</script>
+{% endblock %}

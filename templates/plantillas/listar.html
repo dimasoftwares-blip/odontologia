@@ -1,0 +1,285 @@
+{% extends "base.html" %}
+
+{% block title %}Plantillas de Procedimientos - DimaOdontologia{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">
+        <i class="fas fa-clipboard-list text-primary me-2"></i>Plantillas de Procedimientos
+    </h1>
+    <div>
+        <a href="{{ url_for('nueva_plantilla') }}" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Nueva Plantilla
+        </a>
+    </div>
+</div>
+
+<!-- Filtros y búsqueda -->
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label for="buscarPlantilla" class="form-label">Buscar plantilla</label>
+                <input type="text" class="form-control" id="buscarPlantilla" 
+                       placeholder="Nombre del procedimiento...">
+            </div>
+            <div class="col-md-3">
+                <label for="filtroTipo" class="form-label">Tipo de procedimiento</label>
+                <select class="form-select" id="filtroTipo">
+                    <option value="">Todos los tipos</option>
+                    <option value="limpieza">Limpieza</option>
+                    <option value="cirugia">Cirugía</option>
+                    <option value="endodoncia">Endodoncia</option>
+                    <option value="ortodoncia">Ortodoncia</option>
+                    <option value="protesis">Prótesis</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="filtroPublico" class="form-label">Visibilidad</label>
+                <select class="form-select" id="filtroPublico">
+                    <option value="">Todas</option>
+                    <option value="publico">Públicas</option>
+                    <option value="privado">Mis plantillas</option>
+                </select>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Lista de plantillas -->
+{% if plantillas %}
+<div class="row" id="listaPlantillas">
+    {% for plantilla in plantillas %}
+    <div class="col-md-6 col-lg-4 mb-4 plantilla-item" 
+         data-nombre="{{ plantilla.nombre|lower }}" 
+         data-tipo="{{ plantilla.tipo_procedimiento }}"
+         data-publico="{{ 'publico' if plantilla.publico else 'privado' }}">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-light border-0 d-flex justify-content-between align-items-center">
+                <h6 class="mb-0 text-truncate">{{ plantilla.nombre }}</h6>
+                <div>
+                    {% if plantilla.publico %}
+                        <span class="badge bg-success">Público</span>
+                    {% else %}
+                        <span class="badge bg-info">Privado</span>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <small class="text-muted">Tipo: <strong>{{ plantilla.tipo_procedimiento|title }}</strong></small>
+                </div>
+                
+                {% if plantilla.descripcion %}
+                <p class="text-muted small mb-3">{{ plantilla.descripcion[:100] }}{% if plantilla.descripcion|length > 100 %}...{% endif %}</p>
+                {% endif %}
+                
+                <div class="mb-3">
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <small class="text-muted">Duración estimada</small><br>
+                            <strong>{{ plantilla.duracion_estimada or 'No especificada' }}</strong>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted">Costo base</small><br>
+                            {% if plantilla.costo_base %}
+                                <strong class="text-success">${{ "{:,.2f}".format(plantilla.costo_base) }}</strong>
+                            {% else %}
+                                <strong class="text-muted">No especificado</strong>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                {% if plantilla.pasos_procedimiento %}
+                <div class="mb-3">
+                    <small class="text-muted">Pasos del procedimiento:</small>
+                    <ul class="list-unstyled mt-1">
+                        {% for paso in plantilla.pasos_procedimiento[:3] %}
+                        <li><small>{{ loop.index }}. {{ paso[:50] }}{% if paso|length > 50 %}...{% endif %}</small></li>
+                        {% endfor %}
+                        {% if plantilla.pasos_procedimiento|length > 3 %}
+                        <li><small class="text-muted">... y {{ plantilla.pasos_procedimiento|length - 3 }} pasos más</small></li>
+                        {% endif %}
+                    </ul>
+                </div>
+                {% endif %}
+            </div>
+            <div class="card-footer bg-white border-0">
+                <div class="d-flex justify-content-between align-items-center">
+                    <small class="text-muted">
+                        Creado: {{ plantilla.fecha_creacion.strftime('%d/%m/%Y') }}
+                    </small>
+                    <div class="btn-group btn-group-sm">
+                        <button class="btn btn-outline-primary" onclick="verPlantilla({{ plantilla.id }})">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="btn btn-outline-success" onclick="usarPlantilla({{ plantilla.id }})">
+                            <i class="fas fa-clipboard-check"></i>
+                        </button>
+                        {% if not plantilla.publico or plantilla.odontologo_creador_id == session.get('odontologo_id') %}
+                        <button class="btn btn-outline-warning" onclick="editarPlantilla({{ plantilla.id }})">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<!-- Sin plantillas -->
+<div class="text-center py-5">
+    <i class="fas fa-clipboard-list fa-4x text-muted mb-4"></i>
+    <h5 class="text-muted mb-3">No hay plantillas de procedimientos</h5>
+    <p class="text-muted mb-4">Cree plantillas para estandarizar sus procedimientos más comunes</p>
+    <a href="{{ url_for('nueva_plantilla') }}" class="btn btn-primary btn-lg">
+        <i class="fas fa-plus me-2"></i>Crear Primera Plantilla
+    </a>
+</div>
+{% endif %}
+
+<!-- Modal para ver detalles de plantilla -->
+<div class="modal fade" id="modalPlantilla" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Detalles de la Plantilla</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="contenidoModalPlantilla">
+                <!-- Contenido cargado dinámicamente -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                <button type="button" class="btn btn-success" id="btnUsarPlantillaModal">
+                    <i class="fas fa-clipboard-check me-2"></i>Usar Plantilla
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const buscarInput = document.getElementById('buscarPlantilla');
+    const filtroTipo = document.getElementById('filtroTipo');
+    const filtroPublico = document.getElementById('filtroPublico');
+    const plantillaItems = document.querySelectorAll('.plantilla-item');
+    
+    function filtrarPlantillas() {
+        const termino = buscarInput.value.toLowerCase();
+        const tipo = filtroTipo.value;
+        const publico = filtroPublico.value;
+        
+        plantillaItems.forEach(item => {
+            const nombre = item.dataset.nombre;
+            const tipoItem = item.dataset.tipo;
+            const publicoItem = item.dataset.publico;
+            
+            const coincideNombre = nombre.includes(termino);
+            const coincideTipo = !tipo || tipoItem === tipo;
+            const coincidePublico = !publico || publicoItem === publico;
+            
+            if (coincideNombre && coincideTipo && coincidePublico) {
+                item.style.display = '';
+            } else {
+                item.style.display = 'none';
+            }
+        });
+    }
+    
+    buscarInput.addEventListener('input', filtrarPlantillas);
+    filtroTipo.addEventListener('change', filtrarPlantillas);
+    filtroPublico.addEventListener('change', filtrarPlantillas);
+});
+
+function verPlantilla(id) {
+    // Cargar detalles de la plantilla
+    fetch(`/api/plantillas/${id}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                document.getElementById('contenidoModalPlantilla').innerHTML = generarContenidoPlantilla(data.plantilla);
+                document.getElementById('btnUsarPlantillaModal').onclick = () => usarPlantilla(id);
+                new bootstrap.Modal(document.getElementById('modalPlantilla')).show();
+            } else {
+                alert('Error al cargar la plantilla: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error de conexión al cargar la plantilla');
+        });
+}
+
+function usarPlantilla(id) {
+    // Redirigir a la página para usar la plantilla
+    window.location.href = `/procedimientos/usar-plantilla/${id}`;
+}
+
+function editarPlantilla(id) {
+    // Redirigir a la página de edición
+    window.location.href = `/plantillas-procedimientos/${id}/editar`;
+}
+
+function generarContenidoPlantilla(plantilla) {
+    let html = `
+        <div class="row">
+            <div class="col-md-6">
+                <h6>Información General</h6>
+                <table class="table table-sm">
+                    <tr><td><strong>Nombre:</strong></td><td>${plantilla.nombre}</td></tr>
+                    <tr><td><strong>Tipo:</strong></td><td>${plantilla.tipo_procedimiento}</td></tr>
+                    <tr><td><strong>Duración:</strong></td><td>${plantilla.duracion_estimada || 'No especificada'}</td></tr>
+                    <tr><td><strong>Costo base:</strong></td><td>${plantilla.costo_base ? '$' + plantilla.costo_base.toFixed(2) : 'No especificado'}</td></tr>
+                </table>
+            </div>
+            <div class="col-md-6">
+                <h6>Materiales Necesarios</h6>
+                ${plantilla.materiales_necesarios ? 
+                    '<ul>' + plantilla.materiales_necesarios.map(m => `<li>${m}</li>`).join('') + '</ul>' : 
+                    '<p class="text-muted">No especificados</p>'
+                }
+            </div>
+        </div>
+    `;
+    
+    if (plantilla.descripcion) {
+        html += `
+            <div class="mt-3">
+                <h6>Descripción</h6>
+                <p>${plantilla.descripcion}</p>
+            </div>
+        `;
+    }
+    
+    if (plantilla.pasos_procedimiento && plantilla.pasos_procedimiento.length > 0) {
+        html += `
+            <div class="mt-3">
+                <h6>Pasos del Procedimiento</h6>
+                <ol>
+                    ${plantilla.pasos_procedimiento.map(paso => `<li>${paso}</li>`).join('')}
+                </ol>
+            </div>
+        `;
+    }
+    
+    if (plantilla.notas_especiales) {
+        html += `
+            <div class="mt-3">
+                <h6>Notas Especiales</h6>
+                <div class="alert alert-info">${plantilla.notas_especiales}</div>
+            </div>
+        `;
+    }
+    
+    return html;
+}
+</script>
+{% endblock %}

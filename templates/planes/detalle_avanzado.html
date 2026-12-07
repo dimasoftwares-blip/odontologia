@@ -1,0 +1,768 @@
+{% extends "base.html" %}
+
+{% block title %}Plan de Tratamiento - DimaOdontologia{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1">
+            <i class="fas fa-clipboard-list text-primary me-2"></i>Plan de Tratamiento
+        </h1>
+        <p class="text-muted mb-0">
+            Paciente: <strong>{{ plan.paciente.nombre_completo }}</strong> | 
+            Creado: {{ plan.fecha_creacion.strftime('%d/%m/%Y') }}
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <button class="btn btn-outline-info" onclick="generarReporte()">
+            <i class="fas fa-file-pdf me-2"></i>Generar PDF
+        </button>
+        <button class="btn btn-outline-success" onclick="duplicarPlan()">
+            <i class="fas fa-copy me-2"></i>Duplicar
+        </button>
+        <a href="{{ url_for('nuevo_plan_tratamiento') }}" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Nuevo Plan
+        </a>
+    </div>
+</div>
+
+<!-- Información General del Plan -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5 class="card-title">{{ plan.titulo }}</h5>
+                        <p class="card-text">{{ plan.descripcion or 'Sin descripción disponible' }}</p>
+                        
+                        <div class="row g-3">
+                            <div class="col-6">
+                                <small class="text-muted">Fecha Inicio</small>
+                                <div class="fw-bold">{{ plan.fecha_inicio.strftime('%d/%m/%Y') if plan.fecha_inicio else 'No definida' }}</div>
+                            </div>
+                            <div class="col-6">
+                                <small class="text-muted">Fecha Fin Estimada</small>
+                                <div class="fw-bold">{{ plan.fecha_fin_estimada.strftime('%d/%m/%Y') if plan.fecha_fin_estimada else 'No definida' }}</div>
+                            </div>
+                            <div class="col-6">
+                                <small class="text-muted">Costo Total</small>
+                                <div class="fw-bold text-success">${{ "%.2f"|format(plan.costo_total_estimado or 0) }}</div>
+                            </div>
+                            <div class="col-6">
+                                <small class="text-muted">Odontólogo</small>
+                                <div class="fw-bold">{{ plan.odontologo.nombre_completo if plan.odontologo else 'No asignado' }}</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <!-- Progreso General -->
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="fw-bold">Progreso General</span>
+                                <span class="fw-bold" id="porcentajeProgreso">{{ "%.1f"|format(progreso_general) }}%</span>
+                            </div>
+                            <div class="progress" style="height: 15px;">
+                                <div class="progress-bar progress-bar-striped" role="progressbar" 
+                                     style="width: {{ progreso_general }}%" id="barraProgreso">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Estado y Prioridad -->
+                        <div class="row g-3">
+                            <div class="col-6">
+                                <small class="text-muted">Estado</small>
+                                <div>
+                                    <span class="badge bg-{{ 'success' if plan.estado == 'completado' else ('warning' if plan.estado == 'en_progreso' else 'secondary') }} fs-6">
+                                        {{ plan.estado.replace('_', ' ').title() }}
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <small class="text-muted">Prioridad</small>
+                                <div>
+                                    <span class="badge bg-{{ 'danger' if plan.prioridad == 'alta' else ('warning' if plan.prioridad == 'media' else 'info') }} fs-6">
+                                        {{ plan.prioridad.title() }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Línea de Tiempo y Fases -->
+<div class="row">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-light border-0 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="fas fa-tasks me-2"></i>Fases del Tratamiento
+                </h5>
+                <button class="btn btn-sm btn-outline-primary" onclick="agregarFase()">
+                    <i class="fas fa-plus me-1"></i>Agregar Fase
+                </button>
+            </div>
+            <div class="card-body">
+                <!-- Timeline de Fases -->
+                <div class="timeline" id="timelineFases">
+                    {% for fase in fases %}
+                    <div class="timeline-item" data-fase-id="{{ fase.id }}">
+                        <div class="timeline-marker bg-{{ 'success' if fase.estado == 'completada' else ('primary' if fase.estado == 'en_progreso' else 'secondary') }}">
+                            <i class="fas fa-{{ 'check' if fase.estado == 'completada' else ('play' if fase.estado == 'en_progreso' else 'clock') }}"></i>
+                        </div>
+                        <div class="timeline-content">
+                            <div class="card border-0 shadow-sm">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <div>
+                                            <h6 class="card-title mb-1">
+                                                Fase {{ fase.numero_fase }}: {{ fase.titulo }}
+                                                <span class="badge bg-{{ 'success' if fase.estado == 'completada' else ('primary' if fase.estado == 'en_progreso' else 'secondary') }} ms-2">
+                                                    {{ fase.estado.replace('_', ' ').title() }}
+                                                </span>
+                                            </h6>
+                                            <p class="card-text text-muted mb-2">{{ fase.descripcion }}</p>
+                                        </div>
+                                        <div class="dropdown">
+                                            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+                                                <i class="fas fa-ellipsis-v"></i>
+                                            </button>
+                                            <ul class="dropdown-menu">
+                                                <li><a class="dropdown-item" href="#" onclick="editarFase({{ fase.id }})">
+                                                    <i class="fas fa-edit me-2"></i>Editar
+                                                </a></li>
+                                                <li><a class="dropdown-item" href="#" onclick="duplicarFase({{ fase.id }})">
+                                                    <i class="fas fa-copy me-2"></i>Duplicar
+                                                </a></li>
+                                                <li><hr class="dropdown-divider"></li>
+                                                <li><a class="dropdown-item text-danger" href="#" onclick="eliminarFase({{ fase.id }})">
+                                                    <i class="fas fa-trash me-2"></i>Eliminar
+                                                </a></li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="row g-3">
+                                        <div class="col-md-8">
+                                            <!-- Progreso de la Fase -->
+                                            <div class="mb-3">
+                                                <div class="d-flex justify-content-between">
+                                                    <small class="text-muted">Progreso</small>
+                                                    <small class="fw-bold">{{ "%.1f"|format(fase.progreso_porcentaje or 0) }}%</small>
+                                                </div>
+                                                <div class="progress" style="height: 8px;">
+                                                    <div class="progress-bar" style="width: {{ fase.progreso_porcentaje or 0 }}%"></div>
+                                                </div>
+                                            </div>
+                                            
+                                            <!-- Procedimientos de la Fase -->
+                                            <div class="mb-3">
+                                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                                    <small class="text-muted fw-bold">Procedimientos</small>
+                                                    <button class="btn btn-sm btn-outline-success" onclick="agregarProcedimiento({{ fase.id }})">
+                                                        <i class="fas fa-plus"></i>
+                                                    </button>
+                                                </div>
+                                                <div class="procedimientos-lista" id="procedimientos-{{ fase.id }}">
+                                                    {% for procedimiento in fase.procedimientos %}
+                                                    <div class="d-flex align-items-center mb-1 procedimiento-item">
+                                                        <input type="checkbox" class="form-check-input me-2" 
+                                                               {{ 'checked' if procedimiento.completado else '' }}
+                                                               onchange="toggleProcedimiento({{ procedimiento.id }}, this)">
+                                                        <span class="{{ 'text-decoration-line-through text-muted' if procedimiento.completado else '' }}">
+                                                            {{ procedimiento.nombre }}
+                                                        </span>
+                                                        <small class="text-success ms-auto">
+                                                            ${{ "%.2f"|format(procedimiento.costo_estimado or 0) }}
+                                                        </small>
+                                                    </div>
+                                                    {% endfor %}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="col-md-4">
+                                            <!-- Información de Fechas y Costos -->
+                                            <div class="bg-light rounded p-3">
+                                                <div class="row g-2 text-center">
+                                                    <div class="col-12">
+                                                        <small class="text-muted">Fecha Inicio</small>
+                                                        <div class="fw-bold">
+                                                            {{ fase.fecha_inicio.strftime('%d/%m/%Y') if fase.fecha_inicio else 'No definida' }}
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-12">
+                                                        <small class="text-muted">Fecha Fin</small>
+                                                        <div class="fw-bold">
+                                                            {{ fase.fecha_fin.strftime('%d/%m/%Y') if fase.fecha_fin else 'No definida' }}
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-12">
+                                                        <small class="text-muted">Costo Fase</small>
+                                                        <div class="fw-bold text-success">
+                                                            ${{ "%.2f"|format(fase.costo_total or 0) }}
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-12">
+                                                        <small class="text-muted">Duración Est.</small>
+                                                        <div class="fw-bold text-info">
+                                                            {{ fase.duracion_estimada_dias or 'N/A' }} días
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Notas de la Fase -->
+                                    {% if fase.notas %}
+                                    <div class="mt-3">
+                                        <small class="text-muted fw-bold">Notas:</small>
+                                        <div class="bg-light rounded p-2 mt-1">
+                                            <small>{{ fase.notas }}</small>
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                    
+                                    <!-- Acciones Rápidas -->
+                                    <div class="mt-3 d-flex gap-2">
+                                        {% if fase.estado == 'planificada' %}
+                                        <button class="btn btn-sm btn-success" onclick="iniciarFase({{ fase.id }})">
+                                            <i class="fas fa-play me-1"></i>Iniciar Fase
+                                        </button>
+                                        {% elif fase.estado == 'en_progreso' %}
+                                        <button class="btn btn-sm btn-primary" onclick="completarFase({{ fase.id }})">
+                                            <i class="fas fa-check me-1"></i>Completar Fase
+                                        </button>
+                                        <button class="btn btn-sm btn-warning" onclick="pausarFase({{ fase.id }})">
+                                            <i class="fas fa-pause me-1"></i>Pausar
+                                        </button>
+                                        {% elif fase.estado == 'completada' %}
+                                        <button class="btn btn-sm btn-outline-secondary" onclick="reabrirFase({{ fase.id }})">
+                                            <i class="fas fa-redo me-1"></i>Reabrir
+                                        </button>
+                                        {% endif %}
+                                        <button class="btn btn-sm btn-outline-info" onclick="verDetallesFase({{ fase.id }})">
+                                            <i class="fas fa-eye me-1"></i>Ver Detalles
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <!-- Mensaje si no hay fases -->
+                {% if not fases %}
+                <div class="text-center py-5">
+                    <i class="fas fa-tasks fa-4x text-muted mb-4"></i>
+                    <h5 class="text-muted mb-3">No hay fases definidas</h5>
+                    <p class="text-muted mb-4">Comience agregando la primera fase del tratamiento</p>
+                    <button class="btn btn-primary btn-lg" onclick="agregarFase()">
+                        <i class="fas fa-plus me-2"></i>Agregar Primera Fase
+                    </button>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Galería de Fotos del Tratamiento -->
+{% if fotos %}
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-light border-0 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="fas fa-camera me-2"></i>Registro Fotográfico
+                </h5>
+                <button class="btn btn-sm btn-outline-primary" onclick="subirFoto()">
+                    <i class="fas fa-upload me-1"></i>Subir Foto
+                </button>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    {% for foto in fotos %}
+                    <div class="col-md-3">
+                        <div class="card border-0 shadow-sm">
+                            <img src="{{ foto.url }}" class="card-img-top" style="height: 200px; object-fit: cover;" alt="Foto tratamiento">
+                            <div class="card-body p-2">
+                                <small class="text-muted d-block">{{ foto.fecha_toma.strftime('%d/%m/%Y') }}</small>
+                                <small class="fw-bold">{{ foto.descripcion or 'Sin descripción' }}</small>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Notas Generales -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-light border-0">
+                <h5 class="mb-0">
+                    <i class="fas fa-sticky-note me-2"></i>Notas Generales
+                </h5>
+            </div>
+            <div class="card-body">
+                <textarea class="form-control" rows="4" placeholder="Agregar notas generales del plan de tratamiento..." 
+                          id="notasGenerales">{{ plan.notas_generales or '' }}</textarea>
+                <div class="d-flex justify-content-end mt-3">
+                    <button class="btn btn-outline-primary" onclick="guardarNotas()">
+                        <i class="fas fa-save me-2"></i>Guardar Notas
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para Agregar/Editar Fase -->
+<div class="modal fade" id="modalFase" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-tasks me-2"></i><span id="tituloModalFase">Agregar Fase</span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="formFase">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Número de Fase *</label>
+                            <input type="number" class="form-control" id="numeroFase" min="1" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Título *</label>
+                            <input type="text" class="form-control" id="tituloFase" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Descripción</label>
+                            <textarea class="form-control" rows="3" id="descripcionFase"></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Fecha Inicio</label>
+                            <input type="date" class="form-control" id="fechaInicioFase">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Fecha Fin</label>
+                            <input type="date" class="form-control" id="fechaFinFase">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Costo Estimado</label>
+                            <input type="number" class="form-control" id="costoFase" step="0.01" min="0">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Duración Estimada (días)</label>
+                            <input type="number" class="form-control" id="duracionFase" min="1">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Notas</label>
+                            <textarea class="form-control" rows="2" id="notasFase"></textarea>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" onclick="guardarFase()">
+                    <i class="fas fa-save me-2"></i>Guardar Fase
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<style>
+    .timeline {
+        position: relative;
+        padding-left: 30px;
+    }
+    
+    .timeline::before {
+        content: '';
+        position: absolute;
+        left: 15px;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: #dee2e6;
+    }
+    
+    .timeline-item {
+        position: relative;
+        margin-bottom: 30px;
+    }
+    
+    .timeline-marker {
+        position: absolute;
+        left: -45px;
+        top: 10px;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 12px;
+        border: 3px solid white;
+        box-shadow: 0 0 0 2px #dee2e6;
+    }
+    
+    .timeline-content {
+        margin-left: 20px;
+    }
+    
+    .procedimiento-item {
+        padding: 2px 0;
+        border-bottom: 1px solid #f8f9fa;
+    }
+    
+    .procedimiento-item:last-child {
+        border-bottom: none;
+    }
+    
+    .progress-bar {
+        transition: width 0.6s ease;
+    }
+    
+    @media (max-width: 768px) {
+        .timeline {
+            padding-left: 20px;
+        }
+        
+        .timeline-marker {
+            left: -35px;
+            width: 25px;
+            height: 25px;
+        }
+        
+        .timeline-content {
+            margin-left: 10px;
+        }
+    }
+</style>
+
+<script>
+let faseActualEditando = null;
+
+function agregarFase() {
+    faseActualEditando = null;
+    document.getElementById('tituloModalFase').textContent = 'Agregar Fase';
+    limpiarFormularioFase();
+    
+    // Auto-asignar siguiente número de fase
+    const fases = document.querySelectorAll('.timeline-item').length;
+    document.getElementById('numeroFase').value = fases + 1;
+    
+    new bootstrap.Modal(document.getElementById('modalFase')).show();
+}
+
+function editarFase(faseId) {
+    faseActualEditando = faseId;
+    document.getElementById('tituloModalFase').textContent = 'Editar Fase';
+    
+    // Cargar datos de la fase
+    fetch(`/planes-tratamiento/fases/${faseId}/datos`)
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            const fase = data.fase;
+            document.getElementById('numeroFase').value = fase.numero_fase;
+            document.getElementById('tituloFase').value = fase.titulo;
+            document.getElementById('descripcionFase').value = fase.descripcion || '';
+            document.getElementById('fechaInicioFase').value = fase.fecha_inicio ? fase.fecha_inicio.split('T')[0] : '';
+            document.getElementById('fechaFinFase').value = fase.fecha_fin ? fase.fecha_fin.split('T')[0] : '';
+            document.getElementById('costoFase').value = fase.costo_total || '';
+            document.getElementById('duracionFase').value = fase.duracion_estimada_dias || '';
+            document.getElementById('notasFase').value = fase.notas || '';
+            
+            new bootstrap.Modal(document.getElementById('modalFase')).show();
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error al cargar datos de la fase');
+    });
+}
+
+function guardarFase() {
+    const formData = {
+        numero_fase: document.getElementById('numeroFase').value,
+        titulo: document.getElementById('tituloFase').value,
+        descripcion: document.getElementById('descripcionFase').value,
+        fecha_inicio: document.getElementById('fechaInicioFase').value,
+        fecha_fin: document.getElementById('fechaFinFase').value,
+        costo_total: document.getElementById('costoFase').value,
+        duracion_estimada_dias: document.getElementById('duracionFase').value,
+        notas: document.getElementById('notasFase').value,
+        plan_id: {{ plan.id }}
+    };
+    
+    const url = faseActualEditando ? 
+        `/planes-tratamiento/fases/${faseActualEditando}/editar` : 
+        `/planes-tratamiento/fases/nueva`;
+    
+    fetch(url, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        } else {
+            alert('Error: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error al guardar fase');
+    });
+}
+
+function limpiarFormularioFase() {
+    document.getElementById('formFase').reset();
+}
+
+function iniciarFase(faseId) {
+    if (confirm('¿Iniciar esta fase del tratamiento?')) {
+        cambiarEstadoFase(faseId, 'en_progreso');
+    }
+}
+
+function completarFase(faseId) {
+    if (confirm('¿Marcar esta fase como completada?')) {
+        cambiarEstadoFase(faseId, 'completada');
+    }
+}
+
+function pausarFase(faseId) {
+    if (confirm('¿Pausar esta fase del tratamiento?')) {
+        cambiarEstadoFase(faseId, 'pausada');
+    }
+}
+
+function reabrirFase(faseId) {
+    if (confirm('¿Reabrir esta fase para continuar el tratamiento?')) {
+        cambiarEstadoFase(faseId, 'en_progreso');
+    }
+}
+
+function cambiarEstadoFase(faseId, nuevoEstado) {
+    fetch(`/planes-tratamiento/fases/${faseId}/estado`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ estado: nuevoEstado })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        } else {
+            alert('Error: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error al cambiar estado de fase');
+    });
+}
+
+function eliminarFase(faseId) {
+    if (confirm('¿Está seguro de eliminar esta fase? Esta acción no se puede deshacer.')) {
+        fetch(`/planes-tratamiento/fases/${faseId}/eliminar`, {
+            method: 'DELETE'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Error: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error al eliminar fase');
+        });
+    }
+}
+
+function duplicarFase(faseId) {
+    if (confirm('¿Duplicar esta fase del tratamiento?')) {
+        fetch(`/planes-tratamiento/fases/${faseId}/duplicar`, {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Error: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error al duplicar fase');
+        });
+    }
+}
+
+function agregarProcedimiento(faseId) {
+    const nombre = prompt('Nombre del procedimiento:');
+    if (nombre) {
+        const costo = prompt('Costo estimado (opcional):') || '0';
+        
+        fetch(`/planes-tratamiento/fases/${faseId}/procedimientos/agregar`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ 
+                nombre: nombre, 
+                costo_estimado: parseFloat(costo) 
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Error: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error al agregar procedimiento');
+        });
+    }
+}
+
+function toggleProcedimiento(procedimientoId, checkbox) {
+    fetch(`/planes-tratamiento/procedimientos/${procedimientoId}/toggle`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ completado: checkbox.checked })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Actualizar progreso visual
+            actualizarProgreso();
+        } else {
+            alert('Error: ' + data.message);
+            checkbox.checked = !checkbox.checked; // Revertir
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error al actualizar procedimiento');
+        checkbox.checked = !checkbox.checked; // Revertir
+    });
+}
+
+function actualizarProgreso() {
+    fetch(`/planes-tratamiento/{{ plan.id }}/progreso`)
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            document.getElementById('porcentajeProgreso').textContent = data.progreso.toFixed(1) + '%';
+            document.getElementById('barraProgreso').style.width = data.progreso + '%';
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+    });
+}
+
+function guardarNotas() {
+    const notas = document.getElementById('notasGenerales').value;
+    
+    fetch(`/planes-tratamiento/{{ plan.id }}/notas`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ notas_generales: notas })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Notas guardadas exitosamente');
+        } else {
+            alert('Error: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error al guardar notas');
+    });
+}
+
+function generarReporte() {
+    window.open(`/planes-tratamiento/{{ plan.id }}/reporte-pdf`, '_blank');
+}
+
+function duplicarPlan() {
+    if (confirm('¿Duplicar este plan de tratamiento?')) {
+        fetch(`/planes-tratamiento/{{ plan.id }}/duplicar`, {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                window.location.href = `/planes-tratamiento/${data.nuevo_plan_id}`;
+            } else {
+                alert('Error: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error al duplicar plan');
+        });
+    }
+}
+
+function verDetallesFase(faseId) {
+    // Implementar modal o página de detalles de fase
+    alert('Ver detalles de fase - Funcionalidad en desarrollo');
+}
+
+function subirFoto() {
+    // Implementar modal de subida de fotos
+    alert('Subir foto - Funcionalidad en desarrollo');
+}
+
+// Inicialización
+document.addEventListener('DOMContentLoaded', function() {
+    // Auto-actualizar progreso cada 30 segundos
+    setInterval(actualizarProgreso, 30000);
+});
+</script>
+{% endblock %}

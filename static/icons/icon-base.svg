@@ -1,0 +1,40 @@
+<svg width="512" height="512" xmlns="http://www.w3.org/2000/svg">
+  <!-- Fondo circular azul -->
+  <circle cx="256" cy="256" r="240" fill="#007bff" stroke="#0056b3" stroke-width="8"/>
+  
+  <!-- Diente principal (blanco) -->
+  <path d="M256 80 
+           C280 80, 300 100, 300 130
+           L300 200
+           C300 250, 280 300, 256 350
+           C232 300, 212 250, 212 200
+           L212 130
+           C212 100, 232 80, 256 80 Z" 
+        fill="white" stroke="#e6f3ff" stroke-width="2"/>
+  
+  <!-- Corona del diente -->
+  <ellipse cx="256" cy="120" rx="44" ry="25" fill="#f8f9fa" stroke="#e6f3ff" stroke-width="1"/>
+  
+  <!-- Raíces del diente -->
+  <path d="M240 350 L240 380 C240 390, 235 400, 225 400 C215 400, 210 390, 210 380 L210 360" 
+        fill="white" stroke="#e6f3ff" stroke-width="2"/>
+  <path d="M272 350 L272 380 C272 390, 277 400, 287 400 C297 400, 302 390, 302 380 L302 360" 
+        fill="white" stroke="#e6f3ff" stroke-width="2"/>
+  
+  <!-- Cruz médica pequeña -->
+  <g transform="translate(350, 150)">
+    <circle r="35" fill="white" opacity="0.9"/>
+    <rect x="-15" y="-5" width="30" height="10" fill="#28a745"/>
+    <rect x="-5" y="-15" width="10" height="30" fill="#28a745"/>
+  </g>
+  
+  <!-- Texto -->
+  <text x="256" y="460" text-anchor="middle" 
+        font-family="Arial, sans-serif" font-size="36" font-weight="bold" fill="white">
+    ODONTO
+  </text>
+  <text x="256" y="490" text-anchor="middle" 
+        font-family="Arial, sans-serif" font-size="24" fill="white" opacity="0.9">
+    SYSTEM
+  </text>
+</svg>

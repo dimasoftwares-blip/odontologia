@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}Nuevo Paciente - DimaOdontologia{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0"><i class="fas fa-user-plus text-primary me-2"></i>Registrar Nuevo Paciente</h1>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}">Inicio</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('listar_pacientes') }}">Pacientes</a></li>
+            <li class="breadcrumb-item active">Nuevo Paciente</li>
+        </ol>
+    </nav>
+</div>
+
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <form method="POST">
+                    <!-- Información Personal -->
+                    <h5 class="border-bottom pb-2 mb-4">
+                        <i class="fas fa-user text-primary me-2"></i>Información Personal
+                    </h5>
+                    
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="nombre" class="form-label">Nombre *</label>
+                            <input type="text" class="form-control" id="nombre" name="nombre" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="apellido" class="form-label">Apellido *</label>
+                            <input type="text" class="form-control" id="apellido" name="apellido" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="cedula" class="form-label">Cédula/DNI</label>
+                            <input type="text" class="form-control" id="cedula" name="cedula" placeholder="12345678">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="fecha_nacimiento" class="form-label">Fecha de Nacimiento *</label>
+                            <input type="date" class="form-control" id="fecha_nacimiento" name="fecha_nacimiento" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="estado_civil" class="form-label">Estado Civil</label>
+                            <select class="form-select" id="estado_civil" name="estado_civil">
+                                <option value="">Seleccionar...</option>
+                                <option value="soltero">Soltero(a)</option>
+                                <option value="casado">Casado(a)</option>
+                                <option value="divorciado">Divorciado(a)</option>
+                                <option value="viudo">Viudo(a)</option>
+                                <option value="union_libre">Unión Libre</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="ocupacion" class="form-label">Ocupación</label>
+                            <input type="text" class="form-control" id="ocupacion" name="ocupacion" placeholder="Ingeniero, Estudiante, etc.">
+                        </div>
+                    </div>
+
+                    <!-- Información de Contacto -->
+                    <h5 class="border-bottom pb-2 mb-4 mt-4">
+                        <i class="fas fa-address-book text-success me-2"></i>Información de Contacto
+                    </h5>
+                    
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="telefono" class="form-label">Teléfono</label>
+                            <input type="tel" class="form-control" id="telefono" name="telefono" placeholder="+1 234 567 8900">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="email" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="email" name="email" placeholder="ejemplo@correo.com">
+                        </div>
+                        <div class="col-12">
+                            <label for="direccion" class="form-label">Dirección</label>
+                            <textarea class="form-control" id="direccion" name="direccion" rows="2" placeholder="Calle, ciudad, código postal"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Contacto de Emergencia -->
+                    <h5 class="border-bottom pb-2 mb-4 mt-4">
+                        <i class="fas fa-exclamation-triangle text-warning me-2"></i>Contacto de Emergencia
+                    </h5>
+                    
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="contacto_emergencia" class="form-label">Nombre del Contacto</label>
+                            <input type="text" class="form-control" id="contacto_emergencia" name="contacto_emergencia" placeholder="Nombre y parentesco">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="telefono_emergencia" class="form-label">Teléfono de Emergencia</label>
+                            <input type="tel" class="form-control" id="telefono_emergencia" name="telefono_emergencia">
+                        </div>
+                    </div>
+
+                    <!-- Información Médica -->
+                    <h5 class="border-bottom pb-2 mb-4 mt-4">
+                        <i class="fas fa-heartbeat text-danger me-2"></i>Información Médica
+                    </h5>
+                    
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="alergias" class="form-label">Alergias Conocidas</label>
+                            <textarea class="form-control" id="alergias" name="alergias" rows="3" placeholder="Penicilina, mariscos, polen, etc."></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="medicamentos_actuales" class="form-label">Medicamentos Actuales</label>
+                            <textarea class="form-control" id="medicamentos_actuales" name="medicamentos_actuales" rows="3" placeholder="Lista de medicamentos que toma actualmente"></textarea>
+                        </div>
+                        <div class="col-12">
+                            <label for="enfermedades_sistemicas" class="form-label">Enfermedades Sistémicas</label>
+                            <textarea class="form-control" id="enfermedades_sistemicas" name="enfermedades_sistemicas" rows="3" placeholder="Diabetes, hipertensión, cardiopatías, etc."></textarea>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>Registrar Paciente
+                        </button>
+                        <a href="{{ url_for('listar_pacientes') }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-times me-2"></i>Cancelar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}DimaOdontologia{% endblock %}</title>
+
+    <!-- PWA Meta Tags -->
+    <meta name="description" content="Sistema de gestión odontológica para consultorios dentales - DimaOdontologia">
+    <meta name="keywords" content="odontologia, dentista, consultorio, pacientes, historias clinicas, PWA">
+    <meta name="author" content="DimaOdontologia">
+    <meta name="robots" content="index, follow">
+
+    <!-- PWA Configuration -->
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="background-color" content="#ffffff">
+    <meta name="display" content="standalone">
+    <meta name="orientation" content="portrait">
+
+    <!-- iOS PWA Support -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="DimaOdontologia">
+    <meta name="format-detection" content="telephone=no">
+
+    <!-- Android/Chrome PWA Support -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="DimaOdontologia">
+    <meta name="msapplication-starturl" content="/">
+    <meta name="msapplication-tap-highlight" content="no">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/icon-192x192.png') }}">
+
+    <!-- Windows/Microsoft PWA Support -->
+    <meta name="msapplication-TileColor" content="#0f172a">
+    <meta name="msapplication-TileImage" content="{{ url_for('static', filename='icons/icon-144x144.png') }}">
+    <meta name="msapplication-config" content="{{ url_for('static', filename='browserconfig.xml') }}">
+
+    <meta name="HandheldFriendly" content="true">
+    <meta name="MobileOptimized" content="width">
+    <meta name="referrer" content="no-referrer-when-downgrade">
+
+    <!-- Favicons -->
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='icons/icon-72x72.png') }}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='icons/icon-72x72.png') }}">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='icons/icon-72x72.png') }}">
+
+    <!-- Bootstrap CSS + Font Awesome (assets locales, mismo stack que DimaClinic) -->
+    <link href="{{ url_for('static', filename='vendor/bootstrap/bootstrap.min.css') }}" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/fontawesome/css/all.min.css') }}">
+    <!-- Tema visual DimaClinic -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dimaclinic-theme.css') }}">
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="dc-body">
+
+<div class="dc-app">
+    <!-- Sidebar -->
+    <aside id="appSidebar" class="dc-sidebar">
+        <div class="dc-sidebar__logo">
+            <img src="{{ url_for('static', filename='logo-dima-odontologia.png') }}" alt="DimaOdontologia" class="dc-logo-img" title="DimaOdontologia">
+        </div>
+
+        <nav class="dc-sidebar__nav">
+            <ul>
+                <!-- Dashboard -->
+                <li class="dc-sidebar__item">
+                    <a href="{{ url_for('dashboard') }}" class="dc-link" title="Dashboard">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span class="dc-link__text">Dashboard</span>
+                    </a>
+                </li>
+
+                <!-- Pacientes -->
+                <li class="dc-sidebar__item">
+                    <button type="button" class="dc-link" onclick="toggleSubmenu('pacientes')" title="Pacientes">
+                        <i class="fas fa-users"></i>
+                        <span class="dc-link__text">Pacientes</span>
+                    </button>
+                </li>
+
+                <!-- Consultas y Tratamientos -->
+                <li class="dc-sidebar__item">
+                    <button type="button" class="dc-link" onclick="toggleSubmenu('tratamientos')" title="Consultas y Tratamientos">
+                        <i class="fas fa-procedures"></i>
+                        <span class="dc-link__text">Consultas y Tratamientos</span>
+                    </button>
+                </li>
+
+                <!-- Recordatorios -->
+                <li class="dc-sidebar__item">
+                    <button type="button" class="dc-link" onclick="toggleSubmenu('recordatorios')" title="Recordatorios">
+                        <i class="fas fa-bell"></i>
+                        <span class="dc-link__text">Recordatorios</span>
+                    </button>
+                </li>
+
+                <!-- Herramientas Clínicas -->
+                <li class="dc-sidebar__item">
+                    <button type="button" class="dc-link" onclick="toggleSubmenu('herramientas')" title="Herramientas Clínicas">
+                        <i class="fas fa-tools"></i>
+                        <span class="dc-link__text">Herramientas Clínicas</span>
+                    </button>
+                </li>
+
+                <!-- Registro Fotográfico -->
+                <li class="dc-sidebar__item">
+                    <button type="button" class="dc-link" onclick="toggleSubmenu('fotografico')" title="Registro Fotográfico">
+                        <i class="fas fa-camera"></i>
+                        <span class="dc-link__text">Registro Fotográfico</span>
+                    </button>
+                </li>
+
+                {% if session.get('rol') == 'admin' %}
+                <li class="dc-sidebar__sep"></li>
+
+                <!-- Administración -->
+                <li class="dc-sidebar__item">
+                    <button type="button" class="dc-link" onclick="toggleSubmenu('administracion')" title="Administración">
+                        <i class="fas fa-cogs"></i>
+                        <span class="dc-link__text">Administración</span>
+                    </button>
+                </li>
+                {% endif %}
+
+                <!-- Reportes -->
+                <li class="dc-sidebar__item">
+                    <button type="button" class="dc-link" onclick="toggleSubmenu('reportes')" title="Reportes y Estadísticas">
+                        <i class="fas fa-chart-bar"></i>
+                        <span class="dc-link__text">Reportes y Estadísticas</span>
+                    </button>
+                </li>
+            </ul>
+        </nav>
+    </aside>
+
+    <!-- Submenús flotantes -->
+    <ul id="pacientes" class="dc-submenu">
+        <li class="dc-submenu__title">Pacientes</li>
+        <li><a href="{{ url_for('listar_pacientes') }}"><i class="fas fa-list"></i><span>Listado de Pacientes</span></a></li>
+        <li><a href="{{ url_for('nuevo_paciente') }}"><i class="fas fa-user-plus"></i><span>Nuevo Paciente</span></a></li>
+        <li><a href="{{ url_for('listar_historias') }}"><i class="fas fa-file-medical"></i><span>Historias Clínicas</span></a></li>
+    </ul>
+
+    <ul id="tratamientos" class="dc-submenu">
+        <li class="dc-submenu__title">Consultas y Tratamientos</li>
+        <li><a href="{{ url_for('listar_consultas') }}"><i class="fas fa-calendar-check"></i><span>Consultas</span></a></li>
+        <li><a href="#"><i class="fas fa-cut"></i><span>Cirugías</span></a></li>
+        <li><a href="#"><i class="fas fa-teeth"></i><span>Ortodoncia</span></a></li>
+        <li><a href="{{ url_for('nueva_consulta') }}"><i class="fas fa-plus-circle"></i><span>Nueva Consulta</span></a></li>
+    </ul>
+
+    <ul id="recordatorios" class="dc-submenu">
+        <li class="dc-submenu__title">Recordatorios</li>
+        <li><a href="{{ url_for('listar_recordatorios') }}"><i class="fas fa-list"></i><span>Listado</span></a></li>
+        <li><a href="{{ url_for('crear_recordatorio') }}"><i class="fas fa-plus"></i><span>Nuevo Recordatorio</span></a></li>
+    </ul>
+
+    <ul id="herramientas" class="dc-submenu">
+        <li class="dc-submenu__title">Herramientas Clínicas</li>
+        <li><a href="/odontograma/boca"><i class="fas fa-tooth"></i><span>Odontograma Digital</span></a></li>
+        <li><a href="{{ url_for('listar_planes_tratamiento') }}"><i class="fas fa-clipboard-list"></i><span>Planes de Tratamiento</span></a></li>
+        <li><a href="/procedimientos/plantillas"><i class="fas fa-file-medical-alt"></i><span>Plantillas de Procedimientos</span></a></li>
+        <li><a href="/alertas-medicas"><i class="fas fa-exclamation-triangle"></i><span>Alertas Médicas</span></a></li>
+    </ul>
+
+    <ul id="fotografico" class="dc-submenu">
+        <li class="dc-submenu__title">Registro Fotográfico</li>
+        <li><a href="/fotos/galeria"><i class="fas fa-images"></i><span>Galería General</span></a></li>
+        <li><a href="/fotos/capturar"><i class="fas fa-camera-retro"></i><span>Capturar Fotos</span></a></li>
+        <li><a href="/fotos/comparaciones"><i class="fas fa-exchange-alt"></i><span>Comparaciones</span></a></li>
+    </ul>
+
+    {% if session.get('rol') == 'admin' %}
+    <ul id="administracion" class="dc-submenu">
+        <li class="dc-submenu__title">Administración</li>
+        <li><a href="{{ url_for('listar_odontologos') }}"><i class="fas fa-user-md"></i><span>Odontólogos</span></a></li>
+        <li><a href="{{ url_for('listar_consultorios') }}"><i class="fas fa-building"></i><span>Consultorios</span></a></li>
+        <li><a href="{{ url_for('nuevo_odontologo') }}"><i class="fas fa-user-plus"></i><span>Nuevo Odontólogo</span></a></li>
+        <li><a href="{{ url_for('nuevo_consultorio') }}"><i class="fas fa-plus-square"></i><span>Nuevo Consultorio</span></a></li>
+    </ul>
+    {% endif %}
+
+    <ul id="reportes" class="dc-submenu">
+        <li class="dc-submenu__title">Reportes y Estadísticas</li>
+        <li><a href="{{ url_for('reporte', tipo='pacientes') }}"><i class="fas fa-chart-bar"></i><span>Pacientes</span></a></li>
+        <li><a href="{{ url_for('reporte', tipo='consultas') }}"><i class="fas fa-chart-line"></i><span>Consultas</span></a></li>
+        <li><a href="{{ url_for('reporte', tipo='cirugias') }}"><i class="fas fa-chart-pie"></i><span>Cirugías</span></a></li>
+    </ul>
+
+    <!-- Fondo oscuro del drawer móvil -->
+    <div id="dcSidebarBackdrop"></div>
+
+    <!-- Main Content -->
+    <main class="dc-main">
+        <!-- Top Bar -->
+        <header class="dc-header">
+            <div class="dc-header__left">
+                <button id="dcMenuToggle" type="button" aria-label="Abrir menú">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h2>DimaOdontologia</h2>
+            </div>
+            <div class="dc-user">
+                <button id="dcUserDropdown" class="dc-user__btn" type="button">
+                    <i class="fas fa-user"></i>
+                    <span>{{ session.get('username', 'Usuario') }}</span>
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+                <div id="dcUserMenu" class="dc-user__menu">
+                    <a href="{{ url_for('auth.logout') }}">
+                        <i class="fas fa-sign-out-alt"></i>Cerrar Sesión
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="dc-content" style="padding-bottom: 0;">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ 'danger' if category == 'error' else 'info' if category == 'message' else category }} alert-dismissible fade show" role="alert">
+                            <i class="fas fa-{{ 'exclamation-triangle' if category == 'error' else 'check-circle' if category == 'success' else 'info-circle' }}"></i>
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <!-- Contenido específico de cada página -->
+        <div class="dc-content">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+</div>
+
+<script src="{{ url_for('static', filename='vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
+
+<script>
+// Drawer del menú lateral (móvil)
+(function() {
+    var toggle = document.getElementById('dcMenuToggle');
+    var backdrop = document.getElementById('dcSidebarBackdrop');
+    function cerrar() { document.body.classList.remove('dc-sidebar-open'); }
+    if (toggle) toggle.addEventListener('click', function() {
+        document.body.classList.toggle('dc-sidebar-open');
+    });
+    if (backdrop) backdrop.addEventListener('click', cerrar);
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') { cerrar(); cerrarSubmenu(); }
+    });
+    // Al elegir una opción real del menú, cerrar el drawer
+    document.querySelectorAll('#appSidebar a[href]:not([href="#"]), #appSidebar .dc-submenu a[href]:not([href="#"])').forEach(function(a) {
+        a.addEventListener('click', cerrar);
+    });
+})();
+
+// Submenús flotantes (estilo DimaClinic)
+var dcSubmenuAbierto = null;
+
+function cerrarSubmenu() {
+    if (dcSubmenuAbierto) {
+        dcSubmenuAbierto.classList.remove('open');
+        dcSubmenuAbierto.style.top = '';
+        dcSubmenuAbierto = null;
+    }
+}
+
+function toggleSubmenu(id) {
+    var submenu = document.getElementById(id);
+    if (!submenu) return;
+    if (submenu === dcSubmenuAbierto) {
+        cerrarSubmenu();
+        return;
+    }
+    cerrarSubmenu();
+    var boton = document.querySelector('#appSidebar .dc-link[onclick*="' + id + '"]');
+    var rect = (boton || submenu).getBoundingClientRect();
+    submenu.style.top = Math.max(8, rect.top) + 'px';
+    submenu.classList.add('open');
+    dcSubmenuAbierto = submenu;
+}
+
+document.addEventListener('click', function(e) {
+    if (!dcSubmenuAbierto) return;
+    if (dcSubmenuAbierto.contains(e.target)) return;
+    if (e.target.closest('.dc-link')) return;
+    cerrarSubmenu();
+});
+
+// Dropdown de usuario
+document.getElementById('dcUserDropdown').addEventListener('click', function(e) {
+    e.stopPropagation();
+    document.getElementById('dcUserMenu').classList.toggle('open');
+});
+document.addEventListener('click', function(e) {
+    var menu = document.getElementById('dcUserMenu');
+    if (menu && !menu.contains(e.target) && !e.target.closest('#dcUserDropdown')) {
+        menu.classList.remove('open');
+    }
+});
+
+// Tooltips: muestra el nombre de la sección al pasar el mouse sobre el icono
+document.querySelectorAll('.dc-link').forEach(function(link) {
+    var texto = link.querySelector('.dc-link__text');
+    if (texto && texto.textContent.trim()) {
+        link.title = texto.textContent.trim();
+    }
+});
+
+// Envolver tablas sin contenedor responsive para scroll horizontal
+document.querySelectorAll('table').forEach(function(table) {
+    if (table.closest('.table-responsive') || table.closest('.tabla-scroll')) return;
+    var wrap = document.createElement('div');
+    wrap.className = 'table-responsive';
+    table.parentNode.insertBefore(wrap, table);
+    wrap.appendChild(table);
+});
+</script>
+
+{% block scripts %}{% endblock %}
+{% block extra_js %}{% endblock %}
+
+<!-- Service Worker (PWA) -->
+<script>
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function() {
+        navigator.serviceWorker.register("{{ url_for('static', filename='sw.js') }}")
+            .catch(function() { /* PWA no disponible */ });
+    });
+}
+</script>
+</body>
+</html>

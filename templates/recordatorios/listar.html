@@ -1,0 +1,256 @@
+{% extends "base.html" %}
+
+{% block title %}Recordatorios - DimaOdontologia{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0"><i class="fas fa-bell text-warning me-2"></i>Sistema de Recordatorios</h1>
+    <div>
+        <a href="{{ url_for('crear_recordatorio') }}" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Nuevo Recordatorio
+        </a>
+    </div>
+</div>
+
+<!-- Recordatorios Pendientes -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-warning bg-opacity-10 border-0">
+        <h5 class="card-title mb-0">
+            <i class="fas fa-clock text-warning me-2"></i>Recordatorios Pendientes
+            <span class="badge bg-warning text-dark ms-2">{{ recordatorios_pendientes|length }}</span>
+        </h5>
+    </div>
+    <div class="card-body">
+        {% if recordatorios_pendientes %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Fecha Programada</th>
+                            <th>Paciente</th>
+                            <th>Tipo</th>
+                            <th>Método</th>
+                            <th>Mensaje</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for recordatorio in recordatorios_pendientes %}
+                        <tr>
+                            <td>
+                                <div>
+                                    <strong>{{ recordatorio.fecha_programada.strftime('%d/%m/%Y') }}</strong><br>
+                                    <small class="text-muted">{{ recordatorio.fecha_programada.strftime('%H:%M') }}</small>
+                                </div>
+                            </td>
+                            <td>
+                                <div>
+                                    <strong>{{ recordatorio.paciente.nombre_completo }}</strong><br>
+                                    <small class="text-muted">{{ recordatorio.paciente.telefono or recordatorio.paciente.email or 'Sin contacto' }}</small>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge bg-info">{{ recordatorio.tipo|title }}</span>
+                            </td>
+                            <td>
+                                <span class="badge bg-secondary">
+                                    <i class="fas fa-{{ 'envelope' if recordatorio.metodo == 'email' else ('phone' if recordatorio.metodo == 'telefono' else 'sms') }}"></i>
+                                    {{ recordatorio.metodo|title }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="text-truncate" style="max-width: 200px;" title="{{ recordatorio.mensaje }}">
+                                    {{ recordatorio.mensaje[:50] }}{% if recordatorio.mensaje|length > 50 %}...{% endif %}
+                                </div>
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <button class="btn btn-outline-success" title="Enviar ahora" onclick="enviarRecordatorio({{ recordatorio.id }})">
+                                        <i class="fas fa-paper-plane"></i>
+                                    </button>
+                                    <button class="btn btn-outline-primary" title="Editar" onclick="editarRecordatorio({{ recordatorio.id }})">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn btn-outline-danger" title="Cancelar" onclick="cancelarRecordatorio({{ recordatorio.id }})">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-4">
+                <i class="fas fa-clock fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted mb-3">No hay recordatorios pendientes</h5>
+                <p class="text-muted mb-4">Todos los recordatorios han sido enviados o no hay ninguno programado</p>
+                <a href="{{ url_for('crear_recordatorio') }}" class="btn btn-primary">
+                    <i class="fas fa-plus me-2"></i>Crear Primer Recordatorio
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Recordatorios Enviados -->
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-success bg-opacity-10 border-0">
+        <h5 class="card-title mb-0">
+            <i class="fas fa-check-circle text-success me-2"></i>Recordatorios Enviados Recientemente
+            <span class="badge bg-success ms-2">{{ recordatorios_enviados|length }}</span>
+        </h5>
+    </div>
+    <div class="card-body">
+        {% if recordatorios_enviados %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Fecha Envío</th>
+                            <th>Paciente</th>
+                            <th>Tipo</th>
+                            <th>Método</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for recordatorio in recordatorios_enviados %}
+                        <tr>
+                            <td>
+                                <div>
+                                    <strong>{{ recordatorio.fecha_enviado.strftime('%d/%m/%Y') }}</strong><br>
+                                    <small class="text-muted">{{ recordatorio.fecha_enviado.strftime('%H:%M') }}</small>
+                                </div>
+                            </td>
+                            <td>
+                                <div>
+                                    <strong>{{ recordatorio.paciente.nombre_completo }}</strong><br>
+                                    <small class="text-muted">{{ recordatorio.paciente.telefono or recordatorio.paciente.email or 'Sin contacto' }}</small>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge bg-info">{{ recordatorio.tipo|title }}</span>
+                            </td>
+                            <td>
+                                <span class="badge bg-secondary">
+                                    <i class="fas fa-{{ 'envelope' if recordatorio.metodo == 'email' else ('phone' if recordatorio.metodo == 'telefono' else 'sms') }}"></i>
+                                    {{ recordatorio.metodo|title }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge bg-success">
+                                    <i class="fas fa-check"></i> Enviado
+                                </span>
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <button class="btn btn-outline-primary" title="Ver detalles" onclick="verRecordatorio({{ recordatorio.id }})">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="btn btn-outline-secondary" title="Reenviar" onclick="reenviarRecordatorio({{ recordatorio.id }})">
+                                        <i class="fas fa-redo"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-4">
+                <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted mb-3">No hay recordatorios enviados</h5>
+                <p class="text-muted">Los recordatorios enviados aparecerán aquí</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function enviarRecordatorio(recordatorioId) {
+    if (confirm('¿Enviar este recordatorio ahora?')) {
+        fetch(`/recordatorios/${recordatorioId}/enviar`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+                alert('Recordatorio enviado exitosamente');
+            } else {
+                alert('Error al enviar recordatorio: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error al enviar recordatorio');
+        });
+    }
+}
+
+function editarRecordatorio(recordatorioId) {
+    window.location.href = `/recordatorios/${recordatorioId}/editar`;
+}
+
+function cancelarRecordatorio(recordatorioId) {
+    if (confirm('¿Estás seguro de que quieres cancelar este recordatorio?')) {
+        fetch(`/recordatorios/${recordatorioId}/cancelar`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+                alert('Recordatorio cancelado');
+            } else {
+                alert('Error al cancelar recordatorio: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error al cancelar recordatorio');
+        });
+    }
+}
+
+function verRecordatorio(recordatorioId) {
+    // Implementar vista de detalles
+    window.location.href = `/recordatorios/${recordatorioId}`;
+}
+
+function reenviarRecordatorio(recordatorioId) {
+    if (confirm('¿Reenviar este recordatorio?')) {
+        fetch(`/recordatorios/${recordatorioId}/reenviar`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Recordatorio reenviado exitosamente');
+            } else {
+                alert('Error al reenviar recordatorio: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error al reenviar recordatorio');
+        });
+    }
+}
+</script>
+{% endblock %}

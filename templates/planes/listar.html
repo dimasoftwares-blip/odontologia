@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Planes de Tratamiento{% endblock %}
+{% block content %}
+<h2 class="mb-4">Planes de Tratamiento</h2>
+{% if planes %}
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead>
+                <tr>
+                    <th>Plan</th>
+                    <th>Paciente</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for plan in planes %}
+                <tr>
+                    <td>{{ plan.titulo }}</td>
+                    <td>{{ plan.paciente.nombre_completo }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="alert alert-info">No hay planes de tratamiento registrados.</div>
+{% endif %}
+{% endblock %}

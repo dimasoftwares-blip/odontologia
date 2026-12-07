@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Nueva Observación - Historia #{{ historia.id }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">
+        <i class="fas fa-comments text-primary me-2"></i>Nueva Observación
+    </h1>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}">Inicio</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('ver_historia', id=historia.id) }}">Historia #{{ historia.id }}</a></li>
+            <li class="breadcrumb-item active">Nueva Observación</li>
+        </ol>
+    </nav>
+</div>
+
+<!-- Información del Paciente -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body py-3">
+        <div class="d-flex align-items-center">
+            <div class="bg-primary bg-gradient text-white rounded-circle p-2 me-3">
+                <i class="fas fa-user"></i>
+            </div>
+            <div>
+                <h6 class="mb-0">{{ historia.paciente.nombre_completo }}</h6>
+                <small class="text-muted">Historia Clínica #{{ historia.id }} &middot; {{ historia.paciente.edad }} años</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white border-bottom-0">
+        <h5 class="card-title mb-0">
+            <i class="fas fa-stethoscope text-info me-2"></i>Registro de Observación Clínica
+        </h5>
+    </div>
+    <div class="card-body">
+        <form method="POST">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label for="tipo" class="form-label">Tipo de Observación</label>
+                    <select class="form-select" id="tipo" name="tipo">
+                        <option value="consulta">Consulta</option>
+                        <option value="seguimiento">Seguimiento</option>
+                        <option value="control">Control</option>
+                        <option value="emergencia">Emergencia</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label for="proxima_cita" class="form-label">Próxima Cita</label>
+                    <input type="date" class="form-control" id="proxima_cita" name="proxima_cita">
+                </div>
+
+                <div class="col-12">
+                    <label for="observacion" class="form-label">Observación <span class="text-danger">*</span></label>
+                    <textarea class="form-control" id="observacion" name="observacion" rows="4" required
+                              placeholder="Descripción de la observación clínica, hallazgos del examen, evolución del paciente..."></textarea>
+                </div>
+
+                <div class="col-12">
+                    <label for="tratamiento_realizado" class="form-label">Tratamiento Realizado</label>
+                    <textarea class="form-control" id="tratamiento_realizado" name="tratamiento_realizado" rows="3"
+                              placeholder="Procedimientos realizados durante la consulta (opcional)"></textarea>
+                </div>
+
+                <div class="col-12">
+                    <label for="recomendaciones" class="form-label">Recomendaciones</label>
+                    <textarea class="form-control" id="recomendaciones" name="recomendaciones" rows="3"
+                              placeholder="Indicaciones, cuidados en casa, medicamentos (opcional)"></textarea>
+                </div>
+            </div>
+
+            <hr class="my-4">
+
+            <div class="d-flex justify-content-between">
+                <a href="{{ url_for('ver_historia', id=historia.id) }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Cancelar
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save me-2"></i>Guardar Observación
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+
+{% block title %}Consultas - DimaOdontologia{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0"><i class="fas fa-calendar-check text-success me-2"></i>Gestión de Consultas</h1>
+    <div>
+        <a href="{{ url_for('nueva_consulta') }}" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Nueva Consulta
+        </a>
+    </div>
+</div>
+
+<!-- Filtros -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-3">
+                <label for="filtro_fecha" class="form-label">Fecha</label>
+                <input type="date" class="form-control" id="filtro_fecha">
+            </div>
+            <div class="col-md-3">
+                <label for="filtro_estado" class="form-label">Estado</label>
+                <select class="form-select" id="filtro_estado">
+                    <option value="">Todos los estados</option>
+                    <option value="programada">Programada</option>
+                    <option value="realizada">Realizada</option>
+                    <option value="cancelada">Cancelada</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label for="filtro_paciente" class="form-label">Buscar Paciente</label>
+                <input type="text" class="form-control" id="filtro_paciente" placeholder="Nombre del paciente">
+            </div>
+            <div class="col-md-2">
+                <label>&nbsp;</label>
+                <button class="btn btn-outline-secondary w-100">
+                    <i class="fas fa-search"></i> Filtrar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Lista de Consultas -->
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        {% if consultas %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Fecha y Hora</th>
+                            <th>Paciente</th>
+                            <th>Motivo</th>
+                            <th>Odontólogo</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for consulta in consultas %}
+                        <tr>
+                            <td>
+                                <div>
+                                    <strong>{{ consulta.fecha.strftime('%d/%m/%Y') }}</strong><br>
+                                    <small class="text-muted">{{ consulta.fecha.strftime('%H:%M') }}</small>
+                                </div>
+                            </td>
+                            <td>
+                                <div>
+                                    <strong>{{ consulta.paciente.nombre_completo }}</strong><br>
+                                    <small class="text-muted">{{ consulta.paciente.telefono or 'Sin teléfono' }}</small>
+                                </div>
+                            </td>
+                            <td>{{ consulta.motivo or 'No especificado' }}</td>
+                            <td>
+                                {% if consulta.odontologo %}
+                                    {{ consulta.odontologo.nombre_completo }}
+                                {% else %}
+                                    <span class="text-muted">No asignado</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="badge bg-{{ 'success' if consulta.estado == 'realizada' else ('warning' if consulta.estado == 'programada' else 'danger') }}">
+                                    {{ consulta.estado|title }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a href="#" class="btn btn-outline-primary" title="Ver detalles" onclick="verConsulta({{ consulta.id }})">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a href="#" class="btn btn-outline-success" title="Editar" onclick="editarConsulta({{ consulta.id }})">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    {% if consulta.estado == 'programada' %}
+                                    <a href="#" class="btn btn-outline-info" title="Marcar como realizada" onclick="completarConsulta({{ consulta.id }})">
+                                        <i class="fas fa-check"></i>
+                                    </a>
+                                    {% endif %}
+                                    <a href="#" class="btn btn-outline-danger" title="Cancelar" onclick="cancelarConsulta({{ consulta.id }})">
+                                        <i class="fas fa-times"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Paginación -->
+            <nav aria-label="Paginación de consultas">
+                <ul class="pagination justify-content-center mt-3">
+                    <li class="page-item disabled">
+                        <a class="page-link">Anterior</a>
+                    </li>
+                    <li class="page-item active">
+                        <a class="page-link" href="#">1</a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="#">2</a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="#">3</a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="#">Siguiente</a>
+                    </li>
+                </ul>
+            </nav>
+        {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-calendar-times fa-4x text-muted mb-4"></i>
+                <h5 class="text-muted mb-3">No hay consultas registradas</h5>
+                <p class="text-muted mb-4">Comienza programando la primera consulta para un paciente</p>
+                <a href="{{ url_for('nueva_consulta') }}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-plus me-2"></i>Programar Primera Consulta
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function verConsulta(consultaId) {
+    // Implementar ver detalles de consulta
+    alert('Ver consulta: ' + consultaId);
+}
+
+function editarConsulta(consultaId) {
+    // Implementar editar consulta
+    alert('Editar consulta: ' + consultaId);
+}
+
+function completarConsulta(consultaId) {
+    if (confirm('¿Marcar esta consulta como realizada?')) {
+        // Implementar marcar como completada
+        alert('Consulta ' + consultaId + ' marcada como realizada');
+    }
+}
+
+function cancelarConsulta(consultaId) {
+    if (confirm('¿Estás seguro de que quieres cancelar esta consulta?')) {
+        // Implementar cancelar consulta
+        alert('Consulta ' + consultaId + ' cancelada');
+    }
+}
+
+// Filtros en tiempo real
+document.getElementById('filtro_paciente').addEventListener('input', function() {
+    // Implementar filtro por nombre de paciente
+});
+
+document.getElementById('filtro_estado').addEventListener('change', function() {
+    // Implementar filtro por estado
+});
+
+document.getElementById('filtro_fecha').addEventListener('change', function() {
+    // Implementar filtro por fecha
+});
+</script>
+{% endblock %}

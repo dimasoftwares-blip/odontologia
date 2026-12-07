@@ -1,0 +1,874 @@
+{% extends "base.html" %}
+
+{% block title %}Odontograma - Boca de {{ paciente.nombre_completo }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .odontograma-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: #f8f9fa;
+    }
+    
+    .paciente-info {
+        background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+        padding: 25px;
+        border-radius: 15px;
+        border-left: 5px solid #007bff;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        margin-bottom: 25px;
+    }
+    
+    /* Arcos dentales */
+    .dental-arc {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 30px auto;
+        padding: 30px;
+        background: linear-gradient(135deg, #f0f8ff 0%, #e8f4f8 100%);
+        border-radius: 50%;
+        max-width: 800px;
+        box-shadow: 0 6px 25px rgba(0,0,0,0.1);
+    }
+    
+    .upper-arc {
+        border-bottom: 4px solid #dee2e6;
+        margin-bottom: 20px;
+    }
+    
+    .lower-arc {
+        border-top: 4px solid #dee2e6;
+        margin-top: 20px;
+    }
+    
+        /* Botones de dientes */
+        .tooth-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 2px solid #6c757d;
+            background-color: #ffffff;
+            font-weight: bold;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* Efecto de pulso cuando se cambia de estado */
+        .tooth-btn.state-changed {
+            animation: pulseState 0.6s ease-in-out;
+        }
+        
+        @keyframes pulseState {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); box-shadow: 0 4px 20px rgba(0,123,255,0.4); }
+            100% { transform: scale(1); }
+        }
+    
+    .tooth-btn:hover {
+        transform: scale(1.15);
+        box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+        z-index: 10;
+    }
+
+    /* Colores para los diferentes estados de dientes */
+    .tooth-btn {
+        border: 3px solid #6c757d;
+        color: white;
+    }
+    
+    .tooth-sano {
+        background: linear-gradient(135deg, #2ECC71 0%, #27AE60 100%);
+        border-color: #28a745;
+        color: white;
+    }
+    
+    .tooth-caries {
+        background: linear-gradient(135deg, #8B4513 0%, #654321 100%);
+        border-color: #dc3545;
+        color: white;
+    }
+    
+    .tooth-obturado {
+        background: linear-gradient(135deg, #C0C0C0 0%, #A8A8A8 100%);
+        border-color: #6c757d;
+        color: #333;
+    }
+    
+    .tooth-corona {
+        background: linear-gradient(135deg, #FFD700 0%, #DAA520 100%);
+        border-color: #ffc107;
+        color: #333;
+    }
+    
+    .tooth-endod {
+        background: linear-gradient(135deg, #FF6347 0%, #DC143C 100%);
+        border-color: #dc3545;
+        color: white;
+    }
+    
+    .tooth-extrac {
+        background: linear-gradient(135deg, #FF0000 0%, #B22222 100%);
+        border-color: #dc3545;
+        color: white;
+        opacity: 0.8;
+    }
+    
+    .tooth-implant {
+        background: linear-gradient(135deg, #4682B4 0%, #2F4F4F 100%);
+        border-color: #17a2b8;
+        color: white;
+    }
+    
+    .tooth-ausente {
+        background: transparent;
+        border: 3px dashed #ffc107;
+        color: #856404;
+        opacity: 0.7;
+    }
+    
+    .tooth-none {
+        background: linear-gradient(135deg, #3B8ED0 0%, #2980B9 100%);
+        border-color: #007bff;
+        color: white;
+    }
+
+    /* Card para información */
+    .info-card {
+        background: white;
+        padding: 25px;
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        margin: 25px 0;
+    }
+    
+    /* Modal personalizado */
+    .modal-header-custom {
+        background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+        color: white;
+        border-bottom: none;
+        border-radius: 15px 15px 0 0;
+    }
+    
+    .modal-content-custom {
+        border-radius: 15px;
+        border: none;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    }
+
+    .panel-herramientas { background:#fff; padding:20px; border-radius:12px; box-shadow:0 3px 12px rgba(0,0,0,0.08); }
+    .estados-dentales { display:grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap:10px; }
+    .estado-dental { padding:10px 14px; border:2px solid transparent; border-radius:24px; cursor:pointer; transition:all .2s; font-size:13px; font-weight:600; text-align:center; }
+    .estado-dental:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.12); }
+    .estado-dental.active { border-color:#0d6efd; box-shadow: 0 0 12px rgba(13,110,253,0.35); }
+
+    .info-diente { background:#fff; padding:18px; border-radius:12px; box-shadow:0 3px 12px rgba(0,0,0,0.08); }
+
+    /* Responsive Design Mejorado */
+    
+    /* Ultra-wide screens */
+    @media (min-width: 1400px) {
+        .odontograma-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .dental-arc {
+            max-width: 900px;
+        }
+        .tooth-btn {
+            width: 70px;
+            height: 70px;
+            font-size: 14px;
+        }
+        .info-card {
+            padding: 30px;
+        }
+    }
+    
+    /* Large screens (desktops) */
+    @media (min-width: 1200px) and (max-width: 1399px) {
+        .dental-arc {
+            max-width: 800px;
+        }
+        .tooth-btn {
+            width: 65px;
+            height: 65px;
+            font-size: 13px;
+        }
+    }
+    
+    /* Medium screens (tablets landscape) */
+    @media (max-width: 1199px) {
+        .dental-arc {
+            max-width: 650px;
+            gap: 4px;
+            padding: 20px;
+        }
+        .tooth-btn {
+            width: 55px;
+            height: 55px;
+            font-size: 11px;
+        }
+    }
+    
+    /* Small tablets and large phones */
+    @media (max-width: 991px) {
+        .odontograma-container {
+            padding: 15px 10px;
+        }
+        .paciente-info {
+            text-align: center;
+            padding: 20px;
+        }
+        .paciente-info .col-md-4 {
+            margin-top: 15px;
+        }
+        .btn-group-responsive {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            width: 100%;
+        }
+        .dental-arc {
+            max-width: 550px;
+            gap: 3px;
+            padding: 18px;
+        }
+        .tooth-btn {
+            width: 50px;
+            height: 50px;
+            font-size: 10px;
+        }
+        .info-card {
+            padding: 20px;
+            margin: 20px 0;
+        }
+    }
+    
+    /* Mobile landscape and small tablets */
+    @media (max-width: 768px) {
+        .paciente-info h3 {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+        }
+        .paciente-info .row.g-2 {
+            font-size: 0.85rem;
+        }
+        .btn-group-responsive .btn {
+            width: 100%;
+            margin: 2px 0;
+            font-size: 0.9rem;
+            padding: 8px 16px;
+        }
+        .dental-arc {
+            max-width: 450px;
+            gap: 2px;
+            padding: 15px;
+            margin: 15px auto;
+        }
+        .tooth-btn {
+            width: 42px;
+            height: 42px;
+            font-size: 9px;
+            border-width: 2px;
+        }
+        .tooth-btn:hover {
+            transform: scale(1.1);
+        }
+        .info-card {
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .info-card h5, .info-card h6 {
+            font-size: 1.1rem;
+        }
+        .badge {
+            font-size: 0.75rem;
+            padding: 4px 8px;
+            margin: 2px 1px;
+        }
+        .modal-dialog {
+            margin: 15px;
+        }
+        .btn-lg {
+            font-size: 1rem;
+            padding: 10px 20px;
+        }
+    }
+    
+    /* Mobile portrait */
+    @media (max-width: 576px) {
+        .odontograma-container {
+            padding: 10px 5px;
+        }
+        .paciente-info {
+            padding: 15px;
+        }
+        .paciente-info h3 {
+            font-size: 1.2rem;
+        }
+        .paciente-info .row.g-2 {
+            font-size: 0.8rem;
+        }
+        .paciente-info .row.g-2 .col {
+            margin-bottom: 5px;
+        }
+        .dental-arc {
+            max-width: 350px;
+            gap: 1px;
+            padding: 12px;
+            border-radius: 25px;
+        }
+        .tooth-btn {
+            width: 35px;
+            height: 35px;
+            font-size: 8px;
+            border-width: 1.5px;
+            margin: 0.5px;
+        }
+        .info-card {
+            padding: 15px;
+            margin: 10px 0;
+        }
+        .info-card h5 {
+            font-size: 1rem;
+        }
+        .info-card h6 {
+            font-size: 0.9rem;
+        }
+        .badge {
+            font-size: 0.7rem;
+            padding: 3px 6px;
+            margin: 1px;
+        }
+        .btn {
+            font-size: 0.85rem;
+            padding: 8px 12px;
+        }
+        .btn-lg {
+            font-size: 0.9rem;
+            padding: 10px 16px;
+        }
+        .modal-content {
+            margin: 10px;
+        }
+        .modal-body {
+            padding: 20px 15px;
+        }
+        .form-select, .form-control {
+            font-size: 0.9rem;
+        }
+        h4 {
+            font-size: 1.1rem;
+        }
+    }
+    
+    /* Extra small devices */
+    @media (max-width: 400px) {
+        .dental-arc {
+            max-width: 300px;
+            gap: 1px;
+            padding: 10px;
+        }
+        .tooth-btn {
+            width: 30px;
+            height: 30px;
+            font-size: 7px;
+            border-width: 1px;
+        }
+        .paciente-info h3 {
+            font-size: 1.1rem;
+        }
+        .info-card h5 {
+            font-size: 0.95rem;
+        }
+        .badge {
+            font-size: 0.65rem;
+            padding: 2px 4px;
+        }
+        h4 {
+            font-size: 1rem;
+        }
+        .btn-group-responsive .btn {
+            font-size: 0.8rem;
+            padding: 6px 10px;
+        }
+    }
+    
+    /* Landscape orientation adjustments */
+    @media (max-height: 500px) and (orientation: landscape) {
+        .dental-arc {
+            margin: 10px auto;
+        }
+        .info-card {
+            margin: 10px 0;
+            padding: 12px;
+        }
+        .paciente-info {
+            padding: 10px;
+        }
+    }
+    
+    /* Modal responsive styles */
+    @media (max-width: 576px) {
+        .modal-dialog {
+            margin: 10px;
+            max-width: calc(100% - 20px);
+        }
+        
+        .modal-header {
+            padding: 12px 15px;
+        }
+        
+        .modal-body {
+            padding: 15px;
+        }
+        
+        .modal-footer {
+            padding: 12px 15px;
+        }
+        
+        .modal-title {
+            font-size: 1.1rem;
+        }
+        
+        .form-label {
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        
+        .form-select, .form-control {
+            font-size: 0.9rem;
+        }
+        
+        .btn {
+            font-size: 0.85rem;
+            padding: 8px 12px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="odontograma-container">
+    <div class="paciente-info">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h3 class="mb-2"><i class="fas fa-user text-primary me-2"></i>{{ paciente.nombre_completo }}</h3>
+                <div class="row text-muted small g-2">
+                    <div class="col">Edad: <strong>{{ paciente.edad }}</strong></div>
+                    <div class="col">Cédula: <strong>{{ paciente.cedula or 'N/A' }}</strong></div>
+                    <div class="col">Teléfono: <strong>{{ paciente.telefono or 'N/A' }}</strong></div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="btn-group-responsive d-md-flex justify-content-md-end">
+                    <button class="btn btn-success me-md-2" onclick="guardarOdontograma()">
+                        <i class="fas fa-save me-1"></i>Guardar
+                    </button>
+                    <button class="btn btn-outline-secondary" onclick="verHistorial()">
+                        <i class="fas fa-history me-1"></i>Historial
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if alertas_criticas %}
+    <div class="alert alert-danger"><i class="fas fa-exclamation-triangle me-1"></i>Alertas críticas presentes para este paciente.</div>
+    {% endif %}
+
+    <!-- Arco dental superior -->
+    <div class="row justify-content-center mb-4">
+        <div class="col-12 text-center">
+            <h4><i class="fas fa-tooth text-primary me-2"></i>Arco Superior</h4>
+            <div class="dental-arc upper-arc">
+                {% for d in dientes if d.cuadrante in [1,2] %}
+                    {% set status = 'none' %}
+                    <button class="tooth-btn tooth-{{ status }}" data-tooth-id="{{ d.id }}" data-numero="{{ d.numero }}" data-nombre="{{ d.nombre }}">
+                        {{ d.numero }}
+                    </button>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Arco dental inferior -->
+    <div class="row justify-content-center mb-4">
+        <div class="col-12 text-center">
+            <h4><i class="fas fa-tooth text-primary me-2"></i>Arco Inferior</h4>
+            <div class="dental-arc lower-arc">
+                {% for d in dientes if d.cuadrante in [3,4] %}
+                    {% set status = 'none' %}
+                    <button class="tooth-btn tooth-{{ status }}" data-tooth-id="{{ d.id }}" data-numero="{{ d.numero }}" data-nombre="{{ d.nombre }}">
+                        {{ d.numero }}
+                    </button>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Leyenda de estados -->
+    <div class="row justify-content-center mb-2">
+        <div class="col-md-8">
+            <div class="info-card">
+                <h6 class="mb-3"><i class="fas fa-palette text-primary me-2"></i>Leyenda de estados</h6>
+                <div class="d-flex flex-wrap gap-2 align-items-center">
+                    <span class="badge" style="background:#2ECC71">Sano</span>
+                    <span class="badge" style="background:#8B4513">Caries</span>
+                    <span class="badge" style="background:#C0C0C0; color:#333">Obturado</span>
+                    <span class="badge" style="background:#FFD700; color:#333">Corona</span>
+                    <span class="badge" style="background:#FF6347">Endodoncia</span>
+                    <span class="badge" style="background:#FF0000">Extraído</span>
+                    <span class="badge" style="background:#4682B4">Implante</span>
+                    <span class="badge text-dark" style="background:#fff; border:1px dashed #ffc107">Ausente</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Información del diente seleccionado -->
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="info-card">
+                <h5><i class="fas fa-info-circle text-primary me-2"></i>Información del Diente</h5>
+                <p id="tooth-info">Ningún diente seleccionado</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Botones de acción -->
+    <div class="row mt-4">
+        <div class="col-12 text-center">
+            <div class="btn-group-responsive d-md-block">
+                <button id="reset-btn" class="btn btn-danger btn-lg me-md-3">
+                    <i class="fas fa-undo me-2"></i>
+                    <span class="d-none d-sm-inline">Reiniciar Todos los Estados</span>
+                    <span class="d-inline d-sm-none">Reiniciar</span>
+                </button>
+                <button class="btn btn-success btn-lg" onclick="guardarOdontograma()">
+                    <i class="fas fa-save me-2"></i>
+                    <span class="d-none d-sm-inline">Guardar Odontograma</span>
+                    <span class="d-inline d-sm-none">Guardar</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para seleccionar estado -->
+<div class="modal fade" id="statusModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content modal-content-custom">
+            <div class="modal-header modal-header-custom">
+                <h5 class="modal-title"><i class="fas fa-tooth me-2"></i>Seleccionar Estado</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p id="modal-tooth-info" class="h6 text-primary">Diente: </p>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Estado del Diente:</label>
+                    <select class="form-select" id="status-select">
+                        <option value="sano">Sano</option>
+                        <option value="caries">Caries</option>
+                        <option value="obturado">Obturado</option>
+                        <option value="corona">Corona</option>
+                        <option value="endod">Endodoncia</option>
+                        <option value="extrac">Extraído</option>
+                        <option value="implant">Implante</option>
+                        <option value="ausente">Ausente</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="observaciones-modal" class="form-label fw-bold">Observaciones:</label>
+                    <textarea class="form-control" id="observaciones-modal" rows="3" placeholder="Observaciones del diente..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-2"></i>Cancelar
+                </button>
+                <button type="button" class="btn btn-primary" id="save-status">
+                    <i class="fas fa-save me-2"></i>Guardar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+let odontogramaData = {};
+let selectedTooth = null;
+
+$(document).ready(function() {
+    // Cargar odontograma existente
+    cargarOdontogramaExistente();
+    
+    // Manejar clic en un diente
+    $('.tooth-btn').click(function() {
+        selectedTooth = {
+            id: $(this).data('tooth-id'),
+            numero: $(this).data('numero'),
+            nombre: $(this).data('nombre'),
+            elemento: this
+        };
+        
+        // Actualizar información en el modal
+        $('#modal-tooth-info').text(`Diente: ${selectedTooth.numero} - ${selectedTooth.nombre}`);
+        
+        // Cargar estado actual si existe
+        const estadoActual = obtenerEstadoActual(selectedTooth.id);
+        if (estadoActual) {
+            // Mapear ID de estado a valor del select
+            const idToCode = {
+                1: 'sano', 2: 'caries', 3: 'obturado', 4: 'corona',
+                5: 'endod', 6: 'extrac', 7: 'implant', 8: 'ausente'
+            };
+            $('#status-select').val(idToCode[estadoActual.estado_dental_id] || 'sano');
+            $('#observaciones-modal').val(estadoActual.observaciones || '');
+        } else {
+            $('#status-select').val('sano');
+            $('#observaciones-modal').val('');
+        }
+        
+        // Actualizar info en la card
+        $('#tooth-info').text(`Diente ${selectedTooth.numero}: ${selectedTooth.nombre}`);
+        
+        // Mostrar modal
+        $('#statusModal').modal('show');
+    });
+    
+    // Guardar estado seleccionado
+    $('#save-status').click(function() {
+        if (!selectedTooth) return;
+        
+        const status = $('#status-select').val();
+        const observaciones = $('#observaciones-modal').val();
+        
+        // Actualizar apariencia del botón con efecto visual
+        $(selectedTooth.elemento)
+            .removeClass('tooth-sano tooth-caries tooth-obturado tooth-corona tooth-endod tooth-extrac tooth-implant tooth-ausente tooth-none')
+            .addClass(`tooth-${status} state-changed`);
+        
+        // Remover la clase de animación después de que termine
+        setTimeout(() => {
+            $(selectedTooth.elemento).removeClass('state-changed');
+        }, 600);
+        
+        // Guardar datos
+        const estadosDisponibles = [
+            {id: 'sano', codigo: 'SANO', nombre: 'Sano'},
+            {id: 'caries', codigo: 'CARIES', nombre: 'Caries'},
+            {id: 'obturado', codigo: 'OBTURADO', nombre: 'Obturado'},
+            {id: 'corona', codigo: 'CORONA', nombre: 'Corona'},
+            {id: 'endod', codigo: 'ENDOD', nombre: 'Endodoncia'},
+            {id: 'extrac', codigo: 'EXTRAC', nombre: 'Extraído'},
+            {id: 'implant', codigo: 'IMPLANT', nombre: 'Implante'},
+            {id: 'ausente', codigo: 'AUSENTE', nombre: 'Ausente'}
+        ];
+        
+        // Mapeo correcto de estados a IDs de la base de datos
+        const estadoMap = {
+            'sano': 1,     // SANO
+            'caries': 2,   // CARIES  
+            'obturado': 3, // OBTUR
+            'corona': 4,   // CORONA
+            'endod': 5,    // ENDOD
+            'extrac': 6,   // EXTRAC
+            'implant': 7,  // IMPLANT
+            'ausente': 8   // AUSENT
+        };
+        
+        // Guardar datos localmente
+        odontogramaData[selectedTooth.id] = {
+            diente_id: selectedTooth.id,
+            estado_dental_id: estadoMap[status] || 1,
+            caras_afectadas: [],
+            observaciones: observaciones,
+            costo_estimado: null,
+            fecha_tratamiento: null,
+            urgencia: 'baja'
+        };
+        
+            // Actualizar información con efecto de confirmación visual
+            $('#tooth-info').html(`
+                <strong>Diente ${selectedTooth.numero}:</strong> ${selectedTooth.nombre}<br>
+                <span class="badge bg-success mt-1">
+                    <i class="fas fa-check me-1"></i>${status.charAt(0).toUpperCase() + status.slice(1)}
+                </span>
+                ${observaciones ? '<br><small class="text-muted">'+observaciones+'</small>' : ''}
+            `).parent().addClass('border-success').removeClass('border-primary');
+            
+            // Restaurar el color del borde después de 2 segundos
+            setTimeout(() => {
+                $('.info-card').removeClass('border-success').addClass('border-primary');
+                $('#tooth-info span.badge').removeClass('bg-success').addClass('bg-primary');
+                $('#tooth-info i.fa-check').remove();
+            }, 2000);
+            
+            $('#statusModal').modal('hide');
+    });
+    
+    // Reiniciar todos los estados
+    $('#reset-btn').click(function() {
+        if (confirm('¿Está seguro de que desea reiniciar todos los estados?')) {
+            $('.tooth-btn').removeClass('tooth-sano tooth-caries tooth-obturado tooth-corona tooth-endod tooth-extrac tooth-implant tooth-ausente')
+                          .addClass('tooth-none');
+            $('#tooth-info').text('Ningún diente seleccionado');
+            odontogramaData = {};
+            alert('Todos los estados han sido reseteados');
+        }
+    });
+});
+
+function obtenerEstadoActual(dienteId) {
+    return odontogramaData[dienteId] || null;
+}
+
+function guardarOdontograma() {
+    if (Object.keys(odontogramaData).length === 0) {
+        alert('No hay cambios que guardar');
+        return;
+    }
+    
+    const btnGuardar = $('[onclick="guardarOdontograma()"]');
+    const textoOriginal = btnGuardar.html();
+    btnGuardar.html('<i class="fas fa-spinner fa-spin me-2"></i>Guardando...').prop('disabled', true);
+    
+    fetch('/odontograma/guardar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            paciente_id: {{ paciente.id }},
+            odontograma_data: odontogramaData
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Mostrar mensaje de éxito con efecto visual
+            mostrarMensajeExito('Odontograma guardado exitosamente');
+            
+            // Efecto visual en todos los dientes modificados
+            Object.keys(odontogramaData).forEach(dienteId => {
+                const elemento = $(`.tooth-btn[data-tooth-id="${dienteId}"]`);
+                if (elemento.length) {
+                    elemento.addClass('state-changed');
+                    setTimeout(() => {
+                        elemento.removeClass('state-changed');
+                    }, 600);
+                }
+            });
+        } else {
+            mostrarMensajeError('Error al guardar: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        mostrarMensajeError('Error de conexión al guardar el odontograma');
+    })
+    .finally(() => {
+        btnGuardar.html(textoOriginal).prop('disabled', false);
+    });
+}
+
+function cargarOdontogramaExistente() {
+    fetch(`/odontograma/cargar/{{ paciente.id }}`)
+    .then(response => response.json())
+    .then(data => {
+        if (data.success && data.odontograma) {
+            data.odontograma.detalles.forEach(detalle => {
+                const elemento = $(`.tooth-btn[data-tooth-id="${detalle.diente_id}"]`);
+                const estado = data.estados_dentales.find(e => e.id === detalle.estado_dental_id);
+                
+                if (elemento.length && estado) {
+                    // Mapear código de base de datos a clase CSS
+                    const codigoMap = {
+                        'SANO': 'sano', 'CARIES': 'caries', 'OBTUR': 'obturado',
+                        'CORONA': 'corona', 'ENDOD': 'endod', 'EXTRAC': 'extrac',
+                        'IMPLANT': 'implant', 'AUSENT': 'ausente'
+                    };
+                    const claseEstado = codigoMap[estado.codigo] || 'sano';
+                    
+                    // Aplicar clase de estado
+                    elemento.removeClass('tooth-none tooth-sano tooth-caries tooth-obturado tooth-corona tooth-endod tooth-extrac tooth-implant tooth-ausente')
+                           .addClass(`tooth-${claseEstado}`);
+                    
+                    // Guardar en datos locales
+                    odontogramaData[detalle.diente_id] = detalle;
+                }
+            });
+        }
+    })
+    .catch(error => {
+        console.error('Error al cargar odontograma:', error);
+    });
+}
+
+function verHistorial() {
+    window.location.href = `/odontograma/historial/{{ paciente.id }}`;
+}
+
+function mostrarMensajeExito(mensaje) {
+    // Crear toast de éxito
+    const toast = $(`
+        <div class="toast align-items-center text-white bg-success border-0 position-fixed" 
+             style="top: 20px; right: 20px; z-index: 9999;" role="alert">
+            <div class="d-flex">
+                <div class="toast-body">
+                    <i class="fas fa-check-circle me-2"></i>${mensaje}
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        </div>
+    `);
+    
+    $('body').append(toast);
+    const toastInstance = new bootstrap.Toast(toast[0]);
+    toastInstance.show();
+    
+    // Remover del DOM después de ocultarse
+    toast[0].addEventListener('hidden.bs.toast', () => {
+        toast.remove();
+    });
+}
+
+function mostrarMensajeError(mensaje) {
+    // Crear toast de error
+    const toast = $(`
+        <div class="toast align-items-center text-white bg-danger border-0 position-fixed" 
+             style="top: 20px; right: 20px; z-index: 9999;" role="alert">
+            <div class="d-flex">
+                <div class="toast-body">
+                    <i class="fas fa-exclamation-circle me-2"></i>${mensaje}
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        </div>
+    `);
+    
+    $('body').append(toast);
+    const toastInstance = new bootstrap.Toast(toast[0]);
+    toastInstance.show();
+    
+    // Remover del DOM después de ocultarse
+    toast[0].addEventListener('hidden.bs.toast', () => {
+        toast.remove();
+    });
+}
+</script>
+{% endblock %}
+

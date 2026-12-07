@@ -1,0 +1,651 @@
+{% extends "base.html" %}
+
+{% block title %}Odontograma Digital - DimaOdontologia{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-0">
+            <i class="fas fa-tooth text-primary me-2"></i>Odontograma Digital Interactivo
+        </h1>
+        <p class="text-muted mb-0">Paciente: <strong>{{ paciente.nombre_completo }}</strong></p>
+    </div>
+    <div class="d-flex gap-2">
+        <button class="btn btn-outline-primary" onclick="imprimirOdontograma()">
+            <i class="fas fa-print me-2"></i>Imprimir
+        </button>
+        <button class="btn btn-outline-success" onclick="exportarOdontograma()">
+            <i class="fas fa-download me-2"></i>Exportar
+        </button>
+        <button class="btn btn-primary" onclick="guardarOdontograma()">
+            <i class="fas fa-save me-2"></i>Guardar Cambios
+        </button>
+    </div>
+</div>
+
+<!-- Panel de Herramientas -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body py-3">
+                <div class="row align-items-center">
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Estado Dental:</label>
+                        <select id="estadoSelector" class="form-select form-select-sm">
+                            <option value="">Seleccionar estado...</option>
+                            <option value="sano" data-color="#28a745">🦷 Sano</option>
+                            <option value="caries" data-color="#dc3545">🔴 Caries</option>
+                            <option value="restauracion" data-color="#007bff">🔵 Restauración</option>
+                            <option value="corona" data-color="#6f42c1">👑 Corona</option>
+                            <option value="endodoncia" data-color="#fd7e14">🔶 Endodoncia</option>
+                            <option value="extraccion" data-color="#6c757d">❌ Extracción</option>
+                            <option value="implante" data-color="#20c997">💎 Implante</option>
+                            <option value="protesis" data-color="#e83e8c">🦷 Prótesis</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">Caras Afectadas:</label>
+                        <div class="btn-group btn-group-sm" role="group">
+                            <input type="checkbox" class="btn-check" id="cara-o" autocomplete="off">
+                            <label class="btn btn-outline-primary" for="cara-o">O</label>
+                            
+                            <input type="checkbox" class="btn-check" id="cara-m" autocomplete="off">
+                            <label class="btn btn-outline-primary" for="cara-m">M</label>
+                            
+                            <input type="checkbox" class="btn-check" id="cara-d" autocomplete="off">
+                            <label class="btn btn-outline-primary" for="cara-d">D</label>
+                            
+                            <input type="checkbox" class="btn-check" id="cara-v" autocomplete="off">
+                            <label class="btn btn-outline-primary" for="cara-v">V</label>
+                            
+                            <input type="checkbox" class="btn-check" id="cara-l" autocomplete="off">
+                            <label class="btn btn-outline-primary" for="cara-l">L</label>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-bold">Urgencia:</label>
+                        <select id="urgenciaSelector" class="form-select form-select-sm">
+                            <option value="baja">Baja</option>
+                            <option value="media">Media</option>
+                            <option value="alta">Alta</option>
+                            <option value="urgente">Urgente</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">Acciones:</label>
+                        <div class="btn-group btn-group-sm">
+                            <button class="btn btn-outline-danger" onclick="limpiarSeleccion()">
+                                <i class="fas fa-eraser"></i> Limpiar
+                            </button>
+                            <button class="btn btn-outline-info" onclick="mostrarHistorial()">
+                                <i class="fas fa-history"></i> Historial
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Odontograma SVG -->
+<div class="row">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <div id="odontogramaContainer" class="text-center">
+                    <!-- Arcada Superior -->
+                    <div class="mb-4">
+                        <h6 class="text-muted mb-3">ARCADA SUPERIOR</h6>
+                        <svg id="arcadaSuperior" width="800" height="120" viewBox="0 0 800 120" class="odontograma-svg">
+                            <!-- Dientes superiores derechos (18-11) -->
+                            <g id="cuadrante-1" transform="translate(50,20)">
+                                <!-- Diente 18 -->
+                                <g id="diente-18" class="diente" data-numero="18" data-tipo="molar">
+                                    <rect x="0" y="0" width="40" height="60" rx="8" class="diente-shape" fill="#f8f9fa" stroke="#dee2e6" stroke-width="2"/>
+                                    <text x="20" y="35" text-anchor="middle" class="diente-numero">18</text>
+                                    <circle cx="10" cy="15" r="3" class="cara cara-o" data-cara="o"/>
+                                    <circle cx="30" cy="15" r="3" class="cara cara-m" data-cara="m"/>
+                                    <circle cx="30" cy="45" r="3" class="cara cara-d" data-cara="d"/>
+                                    <circle cx="10" cy="45" r="3" class="cara cara-v" data-cara="v"/>
+                                    <circle cx="20" cy="30" r="3" class="cara cara-l" data-cara="l"/>
+                                </g>
+                                <!-- Continuar con otros dientes... -->
+                                <!-- Diente 17 -->
+                                <g id="diente-17" class="diente" data-numero="17" data-tipo="molar" transform="translate(50,0)">
+                                    <rect x="0" y="0" width="40" height="60" rx="8" class="diente-shape" fill="#f8f9fa" stroke="#dee2e6" stroke-width="2"/>
+                                    <text x="20" y="35" text-anchor="middle" class="diente-numero">17</text>
+                                    <circle cx="10" cy="15" r="3" class="cara cara-o" data-cara="o"/>
+                                    <circle cx="30" cy="15" r="3" class="cara cara-m" data-cara="m"/>
+                                    <circle cx="30" cy="45" r="3" class="cara cara-d" data-cara="d"/>
+                                    <circle cx="10" cy="45" r="3" class="cara cara-v" data-cara="v"/>
+                                    <circle cx="20" cy="30" r="3" class="cara cara-l" data-cara="l"/>
+                                </g>
+                                <!-- Continuar patrón para 16, 15, 14, 13, 12, 11 -->
+                                <g id="diente-16" class="diente" data-numero="16" data-tipo="molar" transform="translate(100,0)">
+                                    <rect x="0" y="0" width="40" height="60" rx="8" class="diente-shape" fill="#f8f9fa" stroke="#dee2e6" stroke-width="2"/>
+                                    <text x="20" y="35" text-anchor="middle" class="diente-numero">16</text>
+                                    <circle cx="10" cy="15" r="3" class="cara cara-o" data-cara="o"/>
+                                    <circle cx="30" cy="15" r="3" class="cara cara-m" data-cara="m"/>
+                                    <circle cx="30" cy="45" r="3" class="cara cara-d" data-cara="d"/>
+                                    <circle cx="10" cy="45" r="3" class="cara cara-v" data-cara="v"/>
+                                    <circle cx="20" cy="30" r="3" class="cara cara-l" data-cara="l"/>
+                                </g>
+                                <g id="diente-15" class="diente" data-numero="15" data-tipo="premolar" transform="translate(150,0)">
+                                    <rect x="0" y="0" width="35" height="55" rx="6" class="diente-shape" fill="#f8f9fa" stroke="#dee2e6" stroke-width="2"/>
+                                    <text x="17.5" y="32" text-anchor="middle" class="diente-numero">15</text>
+                                    <circle cx="8" cy="12" r="2.5" class="cara cara-o" data-cara="o"/>
+                                    <circle cx="26" cy="12" r="2.5" class="cara cara-m" data-cara="m"/>
+                                    <circle cx="26" cy="43" r="2.5" class="cara cara-d" data-cara="d"/>
+                                    <circle cx="8" cy="43" r="2.5" class="cara cara-v" data-cara="v"/>
+                                    <circle cx="17.5" cy="27" r="2.5" class="cara cara-l" data-cara="l"/>
+                                </g>
+                                <g id="diente-14" class="diente" data-numero="14" data-tipo="premolar" transform="translate(195,0)">
+                                    <rect x="0" y="0" width="35" height="55" rx="6" class="diente-shape" fill="#f8f9fa" stroke="#dee2e6" stroke-width="2"/>
+                                    <text x="17.5" y="32" text-anchor="middle" class="diente-numero">14</text>
+                                    <circle cx="8" cy="12" r="2.5" class="cara cara-o" data-cara="o"/>
+                                    <circle cx="26" cy="12" r="2.5" class="cara cara-m" data-cara="m"/>
+                                    <circle cx="26" cy="43" r="2.5" class="cara cara-d" data-cara="d"/>
+                                    <circle cx="8" cy="43" r="2.5" class="cara cara-v" data-cara="v"/>
+                                    <circle cx="17.5" cy="27" r="2.5" class="cara cara-l" data-cara="l"/>
+                                </g>
+                                <g id="diente-13" class="diente" data-numero="13" data-tipo="canino" transform="translate(240,0)">
+                                    <polygon points="15,0 25,0 30,55 5,55" class="diente-shape" fill="#f8f9fa" stroke="#dee2e6" stroke-width="2"/>
+                                    <text x="17.5" y="32" text-anchor="middle" class="diente-numero">13</text>
+                                    <circle cx="10" cy="12" r="2.5" class="cara cara-o" data-cara="o"/>
+                                    <circle cx="25" cy="12" r="2.5" class="cara cara-m" data-cara="m"/>
+                                    <circle cx="25" cy="43" r="2.5" class="cara cara-d" data-cara="d"/>
+                                    <circle cx="10" cy="43" r="2.5" class="cara cara-v" data-cara="v"/>
+                                    <circle cx="17.5" cy="27" r="2.5" class="cara cara-l" data-cara="l"/>
+                                </g>
+                                <g id="diente-12" class="diente" data-numero="12" data-tipo="incisivo" transform="translate(280,0)">
+                                    <rect x="0" y="0" width="30" height="50" rx="4" class="diente-shape" fill="#f8f9fa" stroke="#dee2e6" stroke-width="2"/>
+                                    <text x="15" y="30" text-anchor="middle" class="diente-numero">12</text>
+                                    <circle cx="7" cy="10" r="2" class="cara cara-o" data-cara="o"/>
+                                    <circle cx="23" cy="10" r="2" class="cara cara-m" data-cara="m"/>
+                                    <circle cx="23" cy="40" r="2" class="cara cara-d" data-cara="d"/>
+                                    <circle cx="7" cy="40" r="2" class="cara cara-v" data-cara="v"/>
+                                    <circle cx="15" cy="25" r="2" class="cara cara-l" data-cara="l"/>
+                                </g>
+                                <g id="diente-11" class="diente" data-numero="11" data-tipo="incisivo" transform="translate(320,0)">
+                                    <rect x="0" y="0" width="30" height="50" rx="4" class="diente-shape" fill="#f8f9fa" stroke="#dee2e6" stroke-width="2"/>
+                                    <text x="15" y="30" text-anchor="middle" class="diente-numero">11</text>
+                                    <circle cx="7" cy="10" r="2" class="cara cara-o" data-cara="o"/>
+                                    <circle cx="23" cy="10" r="2" class="cara cara-m" data-cara="m"/>
+                                    <circle cx="23" cy="40" r="2" class="cara cara-d" data-cara="d"/>
+                                    <circle cx="7" cy="40" r="2" class="cara cara-v" data-cara="v"/>
+                                    <circle cx="15" cy="25" r="2" class="cara cara-l" data-cara="l"/>
+                                </g>
+                            </g>
+                            
+                            <!-- Dientes superiores izquierdos (21-28) -->
+                            <g id="cuadrante-2" transform="translate(400,20)">
+                                <g id="diente-21" class="diente" data-numero="21" data-tipo="incisivo">
+                                    <rect x="0" y="0" width="30" height="50" rx="4" class="diente-shape" fill="#f8f9fa" stroke="#dee2e6" stroke-width="2"/>
+                                    <text x="15" y="30" text-anchor="middle" class="diente-numero">21</text>
+                                    <circle cx="7" cy="10" r="2" class="cara cara-o" data-cara="o"/>
+                                    <circle cx="23" cy="10" r="2" class="cara cara-m" data-cara="m"/>
+                                    <circle cx="23" cy="40" r="2" class="cara cara-d" data-cara="d"/>
+                                    <circle cx="7" cy="40" r="2" class="cara cara-v" data-cara="v"/>
+                                    <circle cx="15" cy="25" r="2" class="cara cara-l" data-cara="l"/>
+                                </g>
+                                <!-- Continuar con 22, 23, 24, 25, 26, 27, 28 con transformaciones apropiadas -->
+                            </g>
+                        </svg>
+                    </div>
+
+                    <!-- Arcada Inferior -->
+                    <div>
+                        <h6 class="text-muted mb-3">ARCADA INFERIOR</h6>
+                        <svg id="arcadaInferior" width="800" height="120" viewBox="0 0 800 120" class="odontograma-svg">
+                            <!-- Similar estructura para dientes inferiores -->
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Información del Diente Seleccionado -->
+                <div id="infoDetalle" class="mt-4 d-none">
+                    <div class="card bg-light border-0">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h6 class="fw-bold">Diente #<span id="dienteNumero"></span></h6>
+                                    <p class="mb-2"><strong>Tipo:</strong> <span id="dienteTipo"></span></p>
+                                    <p class="mb-2"><strong>Estado:</strong> <span id="dienteEstado"></span></p>
+                                    <p class="mb-2"><strong>Caras Afectadas:</strong> <span id="dienteCaras"></span></p>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Observaciones:</label>
+                                    <textarea id="observaciones" class="form-control" rows="3" placeholder="Agregar observaciones..."></textarea>
+                                    <div class="mt-2">
+                                        <label class="form-label fw-bold">Costo Estimado:</label>
+                                        <input type="number" id="costoEstimado" class="form-control" placeholder="0.00" step="0.01">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Leyenda de Estados -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h6 class="fw-bold mb-3">Leyenda de Estados</h6>
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="legend-color me-2" style="background-color: #28a745;"></div>
+                            <span>Sano</span>
+                        </div>
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="legend-color me-2" style="background-color: #dc3545;"></div>
+                            <span>Caries</span>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="legend-color me-2" style="background-color: #007bff;"></div>
+                            <span>Restauración</span>
+                        </div>
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="legend-color me-2" style="background-color: #6f42c1;"></div>
+                            <span>Corona</span>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="legend-color me-2" style="background-color: #fd7e14;"></div>
+                            <span>Endodoncia</span>
+                        </div>
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="legend-color me-2" style="background-color: #6c757d;"></div>
+                            <span>Extracción</span>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="legend-color me-2" style="background-color: #20c997;"></div>
+                            <span>Implante</span>
+                        </div>
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="legend-color me-2" style="background-color: #e83e8c;"></div>
+                            <span>Prótesis</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<style>
+    .odontograma-svg {
+        max-width: 100%;
+        height: auto;
+        border: 1px solid #e9ecef;
+        border-radius: 8px;
+        background: #fff;
+    }
+    
+    .diente {
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .diente:hover .diente-shape {
+        stroke: #007bff;
+        stroke-width: 3;
+        filter: drop-shadow(0 0 5px rgba(0,123,255,0.3));
+    }
+    
+    .diente.selected .diente-shape {
+        stroke: #dc3545;
+        stroke-width: 3;
+        fill: #fff3cd;
+    }
+    
+    .cara {
+        fill: #dee2e6;
+        stroke: #6c757d;
+        stroke-width: 1;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    
+    .cara:hover {
+        fill: #007bff;
+        r: 4;
+    }
+    
+    .cara.afectada {
+        fill: #dc3545;
+        stroke: #721c24;
+        stroke-width: 2;
+    }
+    
+    .diente-numero {
+        font-size: 10px;
+        font-weight: bold;
+        fill: #495057;
+        pointer-events: none;
+    }
+    
+    .legend-color {
+        width: 20px;
+        height: 20px;
+        border-radius: 4px;
+        border: 1px solid #dee2e6;
+    }
+    
+    .estado-sano { fill: #d4edda !important; }
+    .estado-caries { fill: #f8d7da !important; }
+    .estado-restauracion { fill: #cce7ff !important; }
+    .estado-corona { fill: #e2d9f3 !important; }
+    .estado-endodoncia { fill: #ffe5b4 !important; }
+    .estado-extraccion { fill: #e2e3e5 !important; }
+    .estado-implante { fill: #c3f7e7 !important; }
+    .estado-protesis { fill: #f8d7da !important; }
+</style>
+
+<script>
+let dienteSeleccionado = null;
+let odontogramaData = {};
+
+// Inicializar odontograma
+document.addEventListener('DOMContentLoaded', function() {
+    inicializarOdontograma();
+    cargarDatosExistentes();
+});
+
+function inicializarOdontograma() {
+    // Agregar event listeners a todos los dientes
+    document.querySelectorAll('.diente').forEach(diente => {
+        diente.addEventListener('click', function(e) {
+            seleccionarDiente(this);
+        });
+    });
+    
+    // Event listeners para caras de dientes
+    document.querySelectorAll('.cara').forEach(cara => {
+        cara.addEventListener('click', function(e) {
+            e.stopPropagation();
+            toggleCara(this);
+        });
+    });
+    
+    // Event listeners para controles
+    document.getElementById('estadoSelector').addEventListener('change', aplicarEstado);
+    document.querySelectorAll('input[id^="cara-"]').forEach(checkbox => {
+        checkbox.addEventListener('change', aplicarCaras);
+    });
+}
+
+function seleccionarDiente(dienteElement) {
+    // Remover selección anterior
+    document.querySelectorAll('.diente').forEach(d => d.classList.remove('selected'));
+    
+    // Seleccionar nuevo diente
+    dienteElement.classList.add('selected');
+    dienteSeleccionado = dienteElement;
+    
+    const numero = dienteElement.dataset.numero;
+    const tipo = dienteElement.dataset.tipo;
+    
+    // Mostrar información del diente
+    mostrarInformacionDiente(numero, tipo);
+    
+    // Cargar datos existentes del diente
+    cargarDatosDiente(numero);
+}
+
+function mostrarInformacionDiente(numero, tipo) {
+    document.getElementById('dienteNumero').textContent = numero;
+    document.getElementById('dienteTipo').textContent = tipo.charAt(0).toUpperCase() + tipo.slice(1);
+    
+    const infoDetalle = document.getElementById('infoDetalle');
+    infoDetalle.classList.remove('d-none');
+    
+    // Scroll suave hacia la información
+    infoDetalle.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function aplicarEstado() {
+    if (!dienteSeleccionado) {
+        alert('Por favor, seleccione un diente primero');
+        return;
+    }
+    
+    const estado = this.value;
+    const numero = dienteSeleccionado.dataset.numero;
+    
+    if (estado) {
+        // Aplicar color según el estado
+        const dienteShape = dienteSeleccionado.querySelector('.diente-shape');
+        dienteShape.classList.remove('estado-sano', 'estado-caries', 'estado-restauracion', 
+                                   'estado-corona', 'estado-endodoncia', 'estado-extraccion', 
+                                   'estado-implante', 'estado-protesis');
+        dienteShape.classList.add(`estado-${estado}`);
+        
+        // Guardar en datos
+        if (!odontogramaData[numero]) {
+            odontogramaData[numero] = {};
+        }
+        odontogramaData[numero].estado = estado;
+        
+        // Actualizar información mostrada
+        document.getElementById('dienteEstado').textContent = estado.charAt(0).toUpperCase() + estado.slice(1);
+    }
+}
+
+function aplicarCaras() {
+    if (!dienteSeleccionado) return;
+    
+    const numero = dienteSeleccionado.dataset.numero;
+    const carasSeleccionadas = [];
+    
+    // Limpiar caras anteriores
+    dienteSeleccionado.querySelectorAll('.cara').forEach(cara => {
+        cara.classList.remove('afectada');
+    });
+    
+    // Aplicar nuevas caras seleccionadas
+    document.querySelectorAll('input[id^="cara-"]:checked').forEach(checkbox => {
+        const cara = checkbox.id.split('-')[1];
+        carasSeleccionadas.push(cara.toUpperCase());
+        
+        const caraElement = dienteSeleccionado.querySelector(`.cara[data-cara="${cara}"]`);
+        if (caraElement) {
+            caraElement.classList.add('afectada');
+        }
+    });
+    
+    // Guardar en datos
+    if (!odontogramaData[numero]) {
+        odontogramaData[numero] = {};
+    }
+    odontogramaData[numero].caras = carasSeleccionadas;
+    
+    // Actualizar información mostrada
+    document.getElementById('dienteCaras').textContent = carasSeleccionadas.join(', ') || 'Ninguna';
+}
+
+function toggleCara(caraElement) {
+    const cara = caraElement.dataset.cara;
+    const checkbox = document.getElementById(`cara-${cara}`);
+    
+    if (checkbox) {
+        checkbox.checked = !checkbox.checked;
+        aplicarCaras();
+    }
+}
+
+function limpiarSeleccion() {
+    if (dienteSeleccionado) {
+        const numero = dienteSeleccionado.dataset.numero;
+        
+        // Limpiar visualización
+        dienteSeleccionado.querySelector('.diente-shape').className = 'diente-shape';
+        dienteSeleccionado.querySelectorAll('.cara').forEach(cara => {
+            cara.classList.remove('afectada');
+        });
+        
+        // Limpiar controles
+        document.getElementById('estadoSelector').value = '';
+        document.querySelectorAll('input[id^="cara-"]').forEach(checkbox => {
+            checkbox.checked = false;
+        });
+        
+        // Limpiar datos
+        delete odontogramaData[numero];
+        
+        // Actualizar información
+        document.getElementById('dienteEstado').textContent = 'Sin estado';
+        document.getElementById('dienteCaras').textContent = 'Ninguna';
+        document.getElementById('observaciones').value = '';
+        document.getElementById('costoEstimado').value = '';
+    }
+}
+
+function cargarDatosDiente(numero) {
+    const datos = odontogramaData[numero];
+    if (datos) {
+        // Cargar estado
+        if (datos.estado) {
+            document.getElementById('estadoSelector').value = datos.estado;
+            document.getElementById('dienteEstado').textContent = datos.estado.charAt(0).toUpperCase() + datos.estado.slice(1);
+        }
+        
+        // Cargar caras
+        if (datos.caras) {
+            document.querySelectorAll('input[id^="cara-"]').forEach(checkbox => {
+                const cara = checkbox.id.split('-')[1].toUpperCase();
+                checkbox.checked = datos.caras.includes(cara);
+            });
+            document.getElementById('dienteCaras').textContent = datos.caras.join(', ');
+        }
+        
+        // Cargar observaciones y costo
+        if (datos.observaciones) {
+            document.getElementById('observaciones').value = datos.observaciones;
+        }
+        if (datos.costo) {
+            document.getElementById('costoEstimado').value = datos.costo;
+        }
+    } else {
+        // Limpiar controles si no hay datos
+        document.getElementById('estadoSelector').value = '';
+        document.querySelectorAll('input[id^="cara-"]').forEach(checkbox => {
+            checkbox.checked = false;
+        });
+        document.getElementById('dienteEstado').textContent = 'Sin estado';
+        document.getElementById('dienteCaras').textContent = 'Ninguna';
+        document.getElementById('observaciones').value = '';
+        document.getElementById('costoEstimado').value = '';
+    }
+}
+
+function guardarOdontograma() {
+    // Guardar observaciones y costo del diente actual
+    if (dienteSeleccionado) {
+        const numero = dienteSeleccionado.dataset.numero;
+        if (!odontogramaData[numero]) {
+            odontogramaData[numero] = {};
+        }
+        
+        odontogramaData[numero].observaciones = document.getElementById('observaciones').value;
+        odontogramaData[numero].costo = document.getElementById('costoEstimado').value;
+        odontogramaData[numero].urgencia = document.getElementById('urgenciaSelector').value;
+    }
+    
+    // Enviar datos al servidor
+    fetch(`/pacientes/{{ paciente.id }}/odontograma/guardar`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(odontogramaData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Odontograma guardado exitosamente');
+        } else {
+            alert('Error al guardar: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error al guardar odontograma');
+    });
+}
+
+function cargarDatosExistentes() {
+    // Cargar datos existentes del paciente
+    fetch(`/pacientes/{{ paciente.id }}/odontograma/datos`)
+    .then(response => response.json())
+    .then(data => {
+        if (data.success && data.odontograma) {
+            odontogramaData = data.odontograma.detalles || {};
+            aplicarDatosVisuales();
+        }
+    })
+    .catch(error => {
+        console.error('Error al cargar datos:', error);
+    });
+}
+
+function aplicarDatosVisuales() {
+    // Aplicar datos visuales a todos los dientes
+    Object.keys(odontogramaData).forEach(numero => {
+        const diente = document.getElementById(`diente-${numero}`);
+        const datos = odontogramaData[numero];
+        
+        if (diente && datos) {
+            // Aplicar estado
+            if (datos.estado) {
+                const dienteShape = diente.querySelector('.diente-shape');
+                dienteShape.classList.add(`estado-${datos.estado}`);
+            }
+            
+            // Aplicar caras afectadas
+            if (datos.caras) {
+                datos.caras.forEach(cara => {
+                    const caraElement = diente.querySelector(`.cara[data-cara="${cara.toLowerCase()}"]`);
+                    if (caraElement) {
+                        caraElement.classList.add('afectada');
+                    }
+                });
+            }
+        }
+    });
+}
+
+function mostrarHistorial() {
+    if (!dienteSeleccionado) {
+        alert('Por favor, seleccione un diente primero');
+        return;
+    }
+    
+    const numero = dienteSeleccionado.dataset.numero;
+    // Implementar modal de historial
+    alert('Historial del diente ' + numero + ' - Funcionalidad en desarrollo');
+}
+
+function imprimirOdontograma() {
+    window.print();
+}
+
+function exportarOdontograma() {
+    // Implementar exportación a PDF
+    alert('Exportación a PDF - Funcionalidad en desarrollo');
+}
+</script>
+{% endblock %}

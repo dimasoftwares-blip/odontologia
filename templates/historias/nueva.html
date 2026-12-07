@@ -1,0 +1,299 @@
+{% extends "base.html" %}
+
+{% block title %}Nueva Historia Clínica - DimaOdontologia{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0"><i class="fas fa-file-medical text-primary me-2"></i>Nueva Historia Clínica</h1>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}">Inicio</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('listar_historias') }}">Historias Clínicas</a></li>
+            <li class="breadcrumb-item active">Nueva Historia</li>
+        </ol>
+    </nav>
+</div>
+
+<div class="row">
+    <div class="col-lg-10 mx-auto">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <form method="POST" id="form-historia">
+                    <!-- Selección de Paciente -->
+                    <h5 class="border-bottom pb-2 mb-4">
+                        <i class="fas fa-user text-primary me-2"></i>Selección del Paciente
+                    </h5>
+                    
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label for="paciente_id" class="form-label">Paciente *</label>
+                            <select class="form-select" id="paciente_id" name="paciente_id" required>
+                                <option value="">Seleccione un paciente...</option>
+                                {% for paciente in pacientes %}
+                                <option value="{{ paciente.id }}" 
+                                        data-edad="{{ paciente.edad }}"
+                                        data-alergias="{{ paciente.alergias or 'Ninguna' }}"
+                                        data-medicamentos="{{ paciente.medicamentos_actuales or 'Ninguno' }}"
+                                        data-enfermedades="{{ paciente.enfermedades_sistemicas or 'Ninguna' }}"
+                                        {{ 'selected' if paciente.id|string == paciente_id }}>
+                                    {{ paciente.nombre_completo }} - {{ paciente.edad }} años
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Información del paciente seleccionado -->
+                    <div id="info-paciente" class="alert alert-info mt-3" style="display: none;">
+                        <h6>Información Médica del Paciente:</h6>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <strong>Edad:</strong> <span id="paciente-edad"></span> años
+                            </div>
+                            <div class="col-md-4">
+                                <strong>Alergias:</strong> <span id="paciente-alergias"></span>
+                            </div>
+                            <div class="col-md-4">
+                                <strong>Medicamentos:</strong> <span id="paciente-medicamentos"></span>
+                            </div>
+                        </div>
+                        <div class="row mt-2">
+                            <div class="col-12">
+                                <strong>Enfermedades Sistémicas:</strong> <span id="paciente-enfermedades"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Motivo de Consulta -->
+                    <h5 class="border-bottom pb-2 mb-4 mt-4">
+                        <i class="fas fa-clipboard-list text-success me-2"></i>Motivo de Consulta
+                    </h5>
+                    
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label for="motivo_consulta" class="form-label">Motivo Principal de la Consulta *</label>
+                            <textarea class="form-control" id="motivo_consulta" name="motivo_consulta" rows="3" 
+                                      placeholder="Describa el motivo principal por el cual el paciente solicita atención odontológica" required></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Antecedentes -->
+                    <h5 class="border-bottom pb-2 mb-4 mt-4">
+                        <i class="fas fa-history text-info me-2"></i>Antecedentes
+                    </h5>
+                    
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="antecedentes_personales" class="form-label">Antecedentes Personales</label>
+                            <textarea class="form-control" id="antecedentes_personales" name="antecedentes_personales" rows="4" 
+                                      placeholder="Cirugías previas, hospitalizaciones, tratamientos médicos, etc."></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="antecedentes_familiares" class="form-label">Antecedentes Familiares</label>
+                            <textarea class="form-control" id="antecedentes_familiares" name="antecedentes_familiares" rows="4" 
+                                      placeholder="Enfermedades hereditarias, problemas dentales familiares, etc."></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Examen Clínico -->
+                    <h5 class="border-bottom pb-2 mb-4 mt-4">
+                        <i class="fas fa-stethoscope text-warning me-2"></i>Examen Clínico
+                    </h5>
+                    
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label for="examen_clinico" class="form-label">Hallazgos del Examen Clínico *</label>
+                            <textarea class="form-control" id="examen_clinico" name="examen_clinico" rows="5" 
+                                      placeholder="Describa los hallazgos del examen clínico intraoral y extraoral" required></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Diagnósticos -->
+                    <h5 class="border-bottom pb-2 mb-4 mt-4">
+                        <i class="fas fa-diagnoses text-danger me-2"></i>Diagnósticos
+                    </h5>
+                    
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="diagnostico_principal" class="form-label">Diagnóstico Principal *</label>
+                            <textarea class="form-control" id="diagnostico_principal" name="diagnostico_principal" rows="3" 
+                                      placeholder="Diagnóstico principal basado en el examen clínico" required></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="diagnosticos_secundarios" class="form-label">Diagnósticos Secundarios</label>
+                            <textarea class="form-control" id="diagnosticos_secundarios" name="diagnosticos_secundarios" rows="3" 
+                                      placeholder="Otros diagnósticos o hallazgos relevantes"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Plan de Tratamiento -->
+                    <h5 class="border-bottom pb-2 mb-4 mt-4">
+                        <i class="fas fa-tasks text-secondary me-2"></i>Plan de Tratamiento
+                    </h5>
+                    
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label for="plan_tratamiento" class="form-label">Plan de Tratamiento Propuesto *</label>
+                            <textarea class="form-control" id="plan_tratamiento" name="plan_tratamiento" rows="5" 
+                                      placeholder="Describa el plan de tratamiento propuesto, secuencia de procedimientos, etc." required></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Observaciones Generales -->
+                    <h5 class="border-bottom pb-2 mb-4 mt-4">
+                        <i class="fas fa-sticky-note text-dark me-2"></i>Observaciones
+                    </h5>
+                    
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label for="observaciones_generales" class="form-label">Observaciones Generales</label>
+                            <textarea class="form-control" id="observaciones_generales" name="observaciones_generales" rows="3" 
+                                      placeholder="Observaciones adicionales, recomendaciones especiales, etc."></textarea>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>Crear Historia Clínica
+                        </button>
+                        <a href="{{ url_for('listar_historias') }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-times me-2"></i>Cancelar
+                        </a>
+                        <button type="button" class="btn btn-outline-info" onclick="previsualizarHistoria()">
+                            <i class="fas fa-eye me-2"></i>Previsualizar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Mostrar información del paciente seleccionado
+document.getElementById('paciente_id').addEventListener('change', function() {
+    const select = this;
+    const option = select.selectedOptions[0];
+    const infoDiv = document.getElementById('info-paciente');
+    
+    if (option && option.value) {
+        document.getElementById('paciente-edad').textContent = option.dataset.edad || 'No especificada';
+        document.getElementById('paciente-alergias').textContent = option.dataset.alergias || 'Ninguna';
+        document.getElementById('paciente-medicamentos').textContent = option.dataset.medicamentos || 'Ninguno';
+        document.getElementById('paciente-enfermedades').textContent = option.dataset.enfermedades || 'Ninguna';
+        infoDiv.style.display = 'block';
+    } else {
+        infoDiv.style.display = 'none';
+    }
+});
+
+// Inicializar si hay paciente preseleccionado
+document.addEventListener('DOMContentLoaded', function() {
+    const pacienteSelect = document.getElementById('paciente_id');
+    if (pacienteSelect.value) {
+        const changeEvent = new Event('change');
+        pacienteSelect.dispatchEvent(changeEvent);
+    }
+});
+
+// Función para previsualizar
+function previsualizarHistoria() {
+    // Recopilar todos los datos del formulario
+    const formData = new FormData(document.getElementById('form-historia'));
+    const datos = {};
+    for (let [key, value] of formData.entries()) {
+        datos[key] = value;
+    }
+    
+    // Crear ventana de previsualización
+    const preview = window.open('', '_blank', 'width=800,height=600');
+    
+    const pacienteSelect = document.getElementById('paciente_id');
+    const pacienteNombre = pacienteSelect.selectedOptions[0]?.text || 'No seleccionado';
+    
+    preview.document.write(`
+        <html>
+            <head>
+                <title>Previsualización - Historia Clínica</title>
+                <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+            </head>
+            <body class="p-4">
+                <h2>Historia Clínica - Previsualización</h2>
+                <hr>
+                <h5>Paciente: ${pacienteNombre}</h5>
+                
+                <h6 class="mt-4 mb-2">Motivo de Consulta:</h6>
+                <p>${datos.motivo_consulta || 'No especificado'}</p>
+                
+                <h6 class="mt-3 mb-2">Antecedentes Personales:</h6>
+                <p>${datos.antecedentes_personales || 'No especificado'}</p>
+                
+                <h6 class="mt-3 mb-2">Antecedentes Familiares:</h6>
+                <p>${datos.antecedentes_familiares || 'No especificado'}</p>
+                
+                <h6 class="mt-3 mb-2">Examen Clínico:</h6>
+                <p>${datos.examen_clinico || 'No especificado'}</p>
+                
+                <h6 class="mt-3 mb-2">Diagnóstico Principal:</h6>
+                <p>${datos.diagnostico_principal || 'No especificado'}</p>
+                
+                <h6 class="mt-3 mb-2">Diagnósticos Secundarios:</h6>
+                <p>${datos.diagnosticos_secundarios || 'No especificado'}</p>
+                
+                <h6 class="mt-3 mb-2">Plan de Tratamiento:</h6>
+                <p>${datos.plan_tratamiento || 'No especificado'}</p>
+                
+                <h6 class="mt-3 mb-2">Observaciones Generales:</h6>
+                <p>${datos.observaciones_generales || 'No especificado'}</p>
+                
+                <button class="btn btn-secondary mt-3" onclick="window.close()">Cerrar</button>
+                <button class="btn btn-primary mt-3" onclick="window.print()">Imprimir</button>
+            </body>
+        </html>
+    `);
+}
+
+// Validaciones del formulario
+document.getElementById('form-historia').addEventListener('submit', function(e) {
+    const pacienteId = document.getElementById('paciente_id').value;
+    const motivoConsulta = document.getElementById('motivo_consulta').value;
+    const examenClinico = document.getElementById('examen_clinico').value;
+    const diagnosticoPrincipal = document.getElementById('diagnostico_principal').value;
+    const planTratamiento = document.getElementById('plan_tratamiento').value;
+    
+    if (!pacienteId) {
+        e.preventDefault();
+        alert('Debe seleccionar un paciente');
+        return;
+    }
+    
+    if (!motivoConsulta.trim()) {
+        e.preventDefault();
+        alert('Debe especificar el motivo de consulta');
+        return;
+    }
+    
+    if (!examenClinico.trim()) {
+        e.preventDefault();
+        alert('Debe completar el examen clínico');
+        return;
+    }
+    
+    if (!diagnosticoPrincipal.trim()) {
+        e.preventDefault();
+        alert('Debe especificar el diagnóstico principal');
+        return;
+    }
+    
+    if (!planTratamiento.trim()) {
+        e.preventDefault();
+        alert('Debe especificar el plan de tratamiento');
+        return;
+    }
+});
+</script>
+{% endblock %}

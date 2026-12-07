@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+
+{% block title %}Odontograma Digital - DimaOdontologia{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">
+        <i class="fas fa-tooth text-primary me-2"></i>Odontograma Digital
+    </h1>
+</div>
+
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-light border-0">
+                <h5 class="mb-0">
+                    <i class="fas fa-user-check me-2"></i>Seleccionar Paciente
+                </h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted mb-4">
+                    Seleccione un paciente para crear o editar su odontograma digital interactivo.
+                </p>
+                
+                <!-- Buscador de Pacientes -->
+                <div class="mb-4">
+                    <label class="form-label fw-bold">Buscar Paciente</label>
+                    <input type="text" class="form-control" id="buscarPaciente" 
+                           placeholder="Escriba el nombre o número de documento del paciente...">
+                </div>
+                
+                <!-- Lista de Pacientes Recientes -->
+                <div class="mb-4">
+                    <h6 class="fw-bold mb-3">
+                        <i class="fas fa-clock me-2"></i>Pacientes Recientes
+                    </h6>
+                    <div class="list-group" id="listaPacientesRecientes">
+                        {% for paciente in pacientes_recientes %}
+                        <a href="/pacientes/{{ paciente.id }}/odontograma" 
+                           class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-bold">{{ paciente.nombre_completo }}</div>
+                                <small class="text-muted">{{ paciente.numero_documento }}</small>
+                            </div>
+                            <div>
+                                <span class="badge bg-primary">
+                                    {% if paciente.ultimo_odontograma %}
+                                        Última actualización: {{ paciente.ultimo_odontograma.strftime('%d/%m/%Y') }}
+                                    {% else %}
+                                        Nuevo
+                                    {% endif %}
+                                </span>
+                            </div>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <!-- Todos los Pacientes -->
+                <div>
+                    <h6 class="fw-bold mb-3">
+                        <i class="fas fa-users me-2"></i>Todos los Pacientes Activos
+                    </h6>
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Paciente</th>
+                                    <th>Documento</th>
+                                    <th>Teléfono</th>
+                                    <th>Último Odontograma</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaPacientes">
+                                {% for paciente in pacientes %}
+                                <tr class="paciente-row" data-nombre="{{ paciente.nombre_completo|lower }}" 
+                                    data-documento="{{ paciente.numero_documento }}">
+                                    <td>
+                                        <div>
+                                            <strong>{{ paciente.nombre_completo }}</strong><br>
+                                            <small class="text-muted">{{ paciente.email or 'Sin email' }}</small>
+                                        </div>
+                                    </td>
+                                    <td>{{ paciente.numero_documento }}</td>
+                                    <td>{{ paciente.telefono or '-' }}</td>
+                                    <td>
+                                        {% if paciente.ultimo_odontograma %}
+                                            <span class="badge bg-success">{{ paciente.ultimo_odontograma.strftime('%d/%m/%Y') }}</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Sin odontograma</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <a href="/pacientes/{{ paciente.id }}/odontograma" class="btn btn-primary">
+                                                <i class="fas fa-tooth me-1"></i>
+                                                {% if paciente.ultimo_odontograma %}Editar{% else %}Crear{% endif %} Odontograma
+                                            </a>
+                                            {% if paciente.ultimo_odontograma %}
+                                            <a href="/pacientes/{{ paciente.id }}/odontograma/historial" class="btn btn-outline-info">
+                                                <i class="fas fa-history"></i>
+                                            </a>
+                                            <a href="/pacientes/{{ paciente.id }}/odontograma/imprimir" class="btn btn-outline-secondary" target="_blank">
+                                                <i class="fas fa-print"></i>
+                                            </a>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Sin pacientes -->
+                {% if not pacientes %}
+                <div class="text-center py-5">
+                    <i class="fas fa-users fa-4x text-muted mb-4"></i>
+                    <h5 class="text-muted mb-3">No hay pacientes registrados</h5>
+                    <p class="text-muted mb-4">Debe registrar pacientes antes de crear odontogramas</p>
+                    <a href="{{ url_for('nuevo_paciente') }}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-user-plus me-2"></i>Registrar Primer Paciente
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Estadísticas Rápidas -->
+{% if pacientes %}
+<div class="row mt-4">
+    <div class="col-md-8 mx-auto">
+        <div class="row g-3">
+            <div class="col-md-3">
+                <div class="card bg-primary text-white border-0">
+                    <div class="card-body text-center">
+                        <i class="fas fa-users fa-2x mb-2"></i>
+                        <h3 class="mb-0">{{ pacientes|length }}</h3>
+                        <small>Pacientes Activos</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-success text-white border-0">
+                    <div class="card-body text-center">
+                        <i class="fas fa-tooth fa-2x mb-2"></i>
+                        <h3 class="mb-0">{{ odontogramas_creados }}</h3>
+                        <small>Odontogramas</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-info text-white border-0">
+                    <div class="card-body text-center">
+                        <i class="fas fa-clock fa-2x mb-2"></i>
+                        <h3 class="mb-0">{{ odontogramas_recientes }}</h3>
+                        <small>Esta Semana</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-warning text-white border-0">
+                    <div class="card-body text-center">
+                        <i class="fas fa-exclamation-triangle fa-2x mb-2"></i>
+                        <h3 class="mb-0">{{ tratamientos_urgentes }}</h3>
+                        <small>Urgentes</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const buscarInput = document.getElementById('buscarPaciente');
+    const filasPacientes = document.querySelectorAll('.paciente-row');
+    
+    buscarInput.addEventListener('input', function() {
+        const termino = this.value.toLowerCase();
+        
+        filasPacientes.forEach(fila => {
+            const nombre = fila.dataset.nombre;
+            const documento = fila.dataset.documento;
+            
+            if (nombre.includes(termino) || documento.includes(termino)) {
+                fila.style.display = '';
+            } else {
+                fila.style.display = 'none';
+            }
+        });
+    });
+    
+    // Enfocar automáticamente en el buscador
+    buscarInput.focus();
+});
+
+// Función para acceso rápido con Enter
+document.getElementById('buscarPaciente').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        const filasVisibles = Array.from(document.querySelectorAll('.paciente-row')).filter(fila => 
+            fila.style.display !== 'none'
+        );
+        
+        if (filasVisibles.length === 1) {
+            // Si solo hay un resultado visible, navegar automáticamente
+            const enlaceOdontograma = filasVisibles[0].querySelector('a[href*="/odontograma"]');
+            if (enlaceOdontograma) {
+                window.location.href = enlaceOdontograma.href;
+            }
+        }
+    }
+});
+</script>
+{% endblock %}

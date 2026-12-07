@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Odontólogos{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h3 class="card-title">
+                        <i class="fas fa-user-md text-primary me-2"></i>Lista de Odontólogos
+                    </h3>
+                    <a href="{{ url_for('nuevo_odontologo') }}" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Nuevo Odontólogo
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if odontologos %}
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead class="thead-dark">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nombre</th>
+                                    <th>Número Colegiatura</th>
+                                    <th>Especialidad</th>
+                                    <th>Teléfono</th>
+                                    <th>Email</th>
+                                    <th>Consultorio</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for odontologo in odontologos %}
+                                <tr>
+                                    <td>{{ odontologo.id }}</td>
+                                    <td>{{ odontologo.nombre_completo }}</td>
+                                    <td>{{ odontologo.numero_colegiatura }}</td>
+                                    <td>{{ odontologo.especialidad or '-' }}</td>
+                                    <td>{{ odontologo.telefono or '-' }}</td>
+                                    <td>{{ odontologo.email or '-' }}</td>
+                                    <td>{{ odontologo.consultorio.nombre if odontologo.consultorio else '-' }}</td>
+                                    <td>
+                                        {% if odontologo.activo %}
+                                            <span class="badge bg-success">Activo</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Inactivo</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <a href="{{ url_for('editar_odontologo', id=odontologo.id) }}" 
+                                               class="btn btn-warning btn-sm" title="Editar">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            {% if odontologo.activo %}
+                                            <form method="POST" action="{{ url_for('desactivar_odontologo', id=odontologo.id) }}" 
+                                                  style="display: inline;" 
+                                                  onsubmit="return confirm('¿Está seguro de desactivar este odontólogo?');">
+                                                <button type="submit" class="btn btn-secondary btn-sm" title="Desactivar">
+                                                    <i class="fas fa-ban"></i>
+                                                </button>
+                                            </form>
+                                            {% else %}
+                                            <form method="POST" action="{{ url_for('activar_odontologo', id=odontologo.id) }}" 
+                                                  style="display: inline;">
+                                                <button type="submit" class="btn btn-success btn-sm" title="Activar">
+                                                    <i class="fas fa-check"></i>
+                                                </button>
+                                            </form>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info text-center">
+                        <i class="fas fa-info-circle"></i>
+                        No hay odontólogos registrados. <a href="{{ url_for('nuevo_odontologo') }}">Agregar el primero</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

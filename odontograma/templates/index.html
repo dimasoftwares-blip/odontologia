@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block title %}Selección de Dientes - Sistema Odontológico{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12 text-center mb-4">
+        <h1>Seleccione un Diente</h1>
+    </div>
+</div>
+
+<!-- Arco dental superior -->
+<div class="row justify-content-center mb-4">
+    <div class="col-12 text-center">
+        <h4>Arco Superior</h4>
+        <div class="dental-arc upper-arc">
+            {% for tooth_id in [8,7,6,5,4,3,2,1,9,10,11,12,13,14,15,16] %}
+                {% set status = dental_data.get(tooth_id|string, "none") %}
+                <button class="tooth-btn tooth-{{ status }}" data-tooth-id="{{ tooth_id }}">
+                    {{ tooth_id }}
+                </button>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Arco dental inferior -->
+<div class="row justify-content-center mb-4">
+    <div class="col-12 text-center">
+        <h4>Arco Inferior</h4>
+        <div class="dental-arc lower-arc">
+            {% for tooth_id in [24,23,22,21,20,19,18,17,25,26,27,28,29,30,31,32] %}
+                {% set status = dental_data.get(tooth_id|string, "none") %}
+                <button class="tooth-btn tooth-{{ status }}" data-tooth-id="{{ tooth_id }}">
+                    {{ tooth_id }}
+                </button>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Información del diente seleccionado -->
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5>Información del Diente</h5>
+            </div>
+            <div class="card-body">
+                <p id="tooth-info">Ningún diente seleccionado</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Botón para resetear -->
+<div class="row mt-4">
+    <div class="col-12 text-center">
+        <button id="reset-btn" class="btn btn-danger">Reiniciar Todos los Estados</button>
+    </div>
+</div>
+
+<!-- Modal para seleccionar estado -->
+<div class="modal fade" id="statusModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Seleccionar Estado</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p id="modal-tooth-info">Diente: </p>
+                <div class="form-group">
+                    <label>Estado:</label>
+                    <select class="form-select" id="status-select">
+                        <option value="perfect">Perfecto</option>
+                        <option value="good">Bueno</option>
+                        <option value="medium">Regular</option>
+                        <option value="damaged">Dañado</option>
+                        <option value="very_damaged">Muy Dañado</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" id="save-status">Guardar</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(document).ready(function() {
+    let selectedTooth = null;
+    
+    // Manejar clic en un diente
+    $('.tooth-btn').click(function() {
+        selectedTooth = $(this).data('tooth-id');
+        
+        // Obtener información del diente
+        $.getJSON(`/get_tooth_info/${selectedTooth}`, function(data) {
+            $('#modal-tooth-info').text(`Diente: ${selectedTooth} - ${data.name}`);
+            $('#tooth-info').text(`Diente ${selectedTooth}: ${data.name} - Estado: ${data.status}`);
+            $('#status-select').val(data.status.toLowerCase().replace(' ', '_'));
+        });
+        
+        // Mostrar modal
+        $('#statusModal').modal('show');
+    });
+    
+    // Guardar estado seleccionado
+    $('#save-status').click(function() {
+        const status = $('#status-select').val();
+        
+        $.post('/update_tooth_status', {
+            tooth_id: selectedTooth,
+            status: status
+        }, function(response) {
+            if (response.success) {
+                // Actualizar apariencia del botón
+                $(`.tooth-btn[data-tooth-id="${selectedTooth}"]`)
+                    .removeClass('tooth-perfect tooth-good tooth-medium tooth-damaged tooth-very_damaged tooth-none')
+                    .addClass(`tooth-${status}`);
+                
+                // Actualizar información
+                $.getJSON(`/get_tooth_info/${selectedTooth}`, function(data) {
+                    $('#tooth-info').text(`Diente ${selectedTooth}: ${data.name} - Estado: ${data.status}`);
+                });
+                
+                $('#statusModal').modal('hide');
+            } else {
+                alert('Error: ' + response.message);
+            }
+        });
+    });
+    
+    // Reiniciar todos los estados
+    $('#reset-btn').click(function() {
+        if (confirm('¿Está seguro de que desea reiniciar todos los estados?')) {
+            $.post('/reset_all', function(response) {
+                if (response.success) {
+                    $('.tooth-btn').removeClass('tooth-perfect tooth-good tooth-medium tooth-damaged tooth-very_damaged')
+                                  .addClass('tooth-none');
+                    $('#tooth-info').text('Ningún diente seleccionado');
+                    alert(response.message);
+                } else {
+                    alert('Error: ' + response.message);
+                }
+            });
+        }
+    });
+});
+</script>
+{% endblock %}

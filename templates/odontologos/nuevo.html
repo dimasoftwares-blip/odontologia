@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+
+{% block title %}Nuevo Odontólogo - DimaOdontologia{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0"><i class="fas fa-user-md text-primary me-2"></i>Registrar Nuevo Odontólogo</h1>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}">Inicio</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('listar_odontologos') }}">Odontólogos</a></li>
+            <li class="breadcrumb-item active">Nuevo Odontólogo</li>
+        </ol>
+    </nav>
+</div>
+
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <form method="POST" id="form-odontologo">
+                    <!-- Información Personal -->
+                    <h5 class="border-bottom pb-2 mb-4">
+                        <i class="fas fa-user text-primary me-2"></i>Información Personal
+                    </h5>
+                    
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="nombres" class="form-label">Nombres *</label>
+                            <input type="text" class="form-control" id="nombres" name="nombres" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="apellidos" class="form-label">Apellidos *</label>
+                            <input type="text" class="form-control" id="apellidos" name="apellidos" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="numero_colegiatura" class="form-label">Número de Colegiatura *</label>
+                            <input type="text" class="form-control" id="numero_colegiatura" name="numero_colegiatura" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="especialidad" class="form-label">Especialidad</label>
+                            <select class="form-select" id="especialidad" name="especialidad">
+                                <option value="">Seleccionar...</option>
+                                <option value="Odontología General">Odontología General</option>
+                                <option value="Ortodoncia">Ortodoncia</option>
+                                <option value="Endodoncia">Endodoncia</option>
+                                <option value="Periodoncia">Periodoncia</option>
+                                <option value="Cirugía Oral">Cirugía Oral</option>
+                                <option value="Odontopediatría">Odontopediatría</option>
+                                <option value="Prostodoncia">Prostodoncia</option>
+                                <option value="Implantología">Implantología</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="anos_experiencia" class="form-label">Años de Experiencia</label>
+                            <input type="number" class="form-control" id="anos_experiencia" name="anos_experiencia" min="0" max="50">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="consultorio_id" class="form-label">Consultorio Asignado</label>
+                            <select class="form-select" id="consultorio_id" name="consultorio_id">
+                                <option value="">Sin asignar</option>
+                                {% for consultorio in consultorios %}
+                                <option value="{{ consultorio.id }}">{{ consultorio.nombre }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Información de Contacto -->
+                    <h5 class="border-bottom pb-2 mb-4 mt-4">
+                        <i class="fas fa-address-book text-success me-2"></i>Información de Contacto
+                    </h5>
+                    
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="telefono" class="form-label">Teléfono</label>
+                            <input type="tel" class="form-control" id="telefono" name="telefono" placeholder="+1 234 567 8900">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="email" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="email" name="email" placeholder="doctor@ejemplo.com">
+                        </div>
+                    </div>
+
+                    <!-- Credenciales de Acceso -->
+                    <h5 class="border-bottom pb-2 mb-4 mt-4">
+                        <i class="fas fa-key text-warning me-2"></i>Credenciales de Acceso
+                    </h5>
+                    
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="username" class="form-label">Nombre de Usuario *</label>
+                            <input type="text" class="form-control" id="username" name="username" required>
+                            <small class="form-text text-muted">Este será el usuario para iniciar sesión</small>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="password" class="form-label">Contraseña *</label>
+                            <input type="password" class="form-control" id="password" name="password" required>
+                            <small class="form-text text-muted">Mínimo 6 caracteres</small>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="password_confirm" class="form-label">Confirmar Contraseña *</label>
+                            <input type="password" class="form-control" id="password_confirm" name="password_confirm" required>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>Registrar Odontólogo
+                        </button>
+                        <a href="{{ url_for('listar_odontologos') }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-times me-2"></i>Cancelar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Validaciones del formulario
+document.getElementById('form-odontologo').addEventListener('submit', function(e) {
+    const password = document.getElementById('password').value;
+    const passwordConfirm = document.getElementById('password_confirm').value;
+    const username = document.getElementById('username').value;
+    
+    // Validar que las contraseñas coincidan
+    if (password !== passwordConfirm) {
+        e.preventDefault();
+        alert('Las contraseñas no coinciden');
+        return;
+    }
+    
+    // Validar longitud de contraseña
+    if (password.length < 6) {
+        e.preventDefault();
+        alert('La contraseña debe tener al menos 6 caracteres');
+        return;
+    }
+    
+    // Validar username
+    if (username.length < 3) {
+        e.preventDefault();
+        alert('El nombre de usuario debe tener al menos 3 caracteres');
+        return;
+    }
+});
+
+// Auto-generar username basado en nombres y apellidos
+document.getElementById('nombres').addEventListener('blur', generateUsername);
+document.getElementById('apellidos').addEventListener('blur', generateUsername);
+
+function generateUsername() {
+    const nombres = document.getElementById('nombres').value.trim();
+    const apellidos = document.getElementById('apellidos').value.trim();
+    const usernameField = document.getElementById('username');
+    
+    if (nombres && apellidos && !usernameField.value) {
+        const primerNombre = nombres.split(' ')[0].toLowerCase();
+        const primerApellido = apellidos.split(' ')[0].toLowerCase();
+        usernameField.value = primerNombre + '.' + primerApellido;
+    }
+}
+
+// Validar número de colegiatura único
+document.getElementById('numero_colegiatura').addEventListener('blur', function() {
+    const numero = this.value.trim();
+    if (numero.length < 5) {
+        this.setCustomValidity('El número de colegiatura debe tener al menos 5 caracteres');
+    } else {
+        this.setCustomValidity('');
+    }
+});
+</script>
+{% endblock %}

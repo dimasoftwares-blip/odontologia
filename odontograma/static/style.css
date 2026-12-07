@@ -1,0 +1,80 @@
+body {
+    background-color: #f8f9fa;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.dental-arc {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin: 20px 0;
+    padding: 20px;
+    background-color: #f0f8ff;
+    border-radius: 50%;
+}
+
+.upper-arc {
+    border-bottom: 3px solid #dee2e6;
+}
+
+.lower-arc {
+    border-top: 3px solid #dee2e6;
+}
+
+.tooth-btn {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    border: 2px solid #6c757d;
+    background-color: #ffffff;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+}
+
+.tooth-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+}
+
+/* Colores para los diferentes estados */
+.tooth-none {
+    background-color: #3B8ED0;
+    color: white;
+}
+
+.tooth-perfect {
+    background-color: #2ECC71;
+    color: white;
+}
+
+.tooth-good {
+    background-color: #3498DB;
+    color: white;
+}
+
+.tooth-medium {
+    background-color: #F39C12;
+    color: white;
+}
+
+.tooth-damaged {
+    background-color: #E67E22;
+    color: white;
+}
+
+.tooth-very_damaged {
+    background-color: #E74C3C;
+    color: white;
+}
+
+.card {
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+#reset-btn {
+    margin-top: 20px;
+}

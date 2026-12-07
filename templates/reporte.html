@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ titulo }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">{{ titulo }}</h2>
+    <a href="/dashboard" class="btn btn-secondary btn-sm">Volver al Dashboard</a>
+</div>
+{% if datos %}
+<div class="table-responsive">
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                {% for col in datos[0].__table__.columns.keys() %}
+                <th>{{ col }}</th>
+                {% endfor %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in datos %}
+            <tr>
+                {% for col in item.__table__.columns.keys() %}
+                <td>{{ item[col] }}</td>
+                {% endfor %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="alert alert-info">No hay datos para mostrar en este reporte.</div>
+{% endif %}
+{% endblock %}

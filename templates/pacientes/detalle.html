@@ -1,0 +1,296 @@
+{% extends "base.html" %}
+
+{% block title %}{{ paciente.nombre_completo }} - Detalle del Paciente{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">
+        <i class="fas fa-user text-primary me-2"></i>{{ paciente.nombre_completo }}
+        <span class="badge bg-success ms-2">{{ paciente.edad }} años</span>
+    </h1>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}">Inicio</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('listar_pacientes') }}">Pacientes</a></li>
+            <li class="breadcrumb-item active">{{ paciente.nombre_completo }}</li>
+        </ol>
+    </nav>
+</div>
+
+<!-- Información del Paciente -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-bottom-0">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-info-circle text-primary me-2"></i>Información Personal
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-muted">Datos Básicos</h6>
+                        <ul class="list-unstyled">
+                            <li class="mb-2"><strong>Nombre:</strong> {{ paciente.nombre_completo }}</li>
+                            <li class="mb-2"><strong>Cédula:</strong> {{ paciente.cedula or 'No registrada' }}</li>
+                            <li class="mb-2"><strong>Fecha de Nacimiento:</strong> {{ paciente.fecha_nacimiento.strftime('%d/%m/%Y') }}</li>
+                            <li class="mb-2"><strong>Edad:</strong> {{ paciente.edad }} años</li>
+                            <li class="mb-2"><strong>Estado Civil:</strong> {{ paciente.estado_civil|title or 'No especificado' }}</li>
+                            <li class="mb-2"><strong>Ocupación:</strong> {{ paciente.ocupacion or 'No especificada' }}</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-muted">Contacto</h6>
+                        <ul class="list-unstyled">
+                            <li class="mb-2"><strong>Teléfono:</strong> {{ paciente.telefono or 'No registrado' }}</li>
+                            <li class="mb-2"><strong>Email:</strong> {{ paciente.email or 'No registrado' }}</li>
+                            <li class="mb-2"><strong>Dirección:</strong> {{ paciente.direccion or 'No registrada' }}</li>
+                        </ul>
+                        
+                        <h6 class="text-muted mt-3">Emergencia</h6>
+                        <ul class="list-unstyled">
+                            <li class="mb-2"><strong>Contacto:</strong> {{ paciente.contacto_emergencia or 'No registrado' }}</li>
+                            <li class="mb-2"><strong>Teléfono:</strong> {{ paciente.telefono_emergencia or 'No registrado' }}</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-bottom-0">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-tasks text-success me-2"></i>Acciones Rápidas
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="#" class="btn btn-primary" onclick="crearHistoriaClinica({{ paciente.id }})">
+                        <i class="fas fa-file-medical me-2"></i>Nueva Historia Clínica
+                    </a>
+                    <a href="#" class="btn btn-success" onclick="nuevaConsulta({{ paciente.id }})">
+                        <i class="fas fa-calendar-plus me-2"></i>Programar Consulta
+                    </a>
+                    <a href="#" class="btn btn-info" onclick="subirRadiografia({{ paciente.id }})">
+                        <i class="fas fa-x-ray me-2"></i>Subir Radiografía
+                    </a>
+                    <a href="{{ url_for('editar_paciente', id=paciente.id) }}" class="btn btn-warning">
+                        <i class="fas fa-edit me-2"></i>Editar Información
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Información Médica -->
+<div class="row g-4 mb-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-bottom-0">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-heartbeat text-danger me-2"></i>Información Médica
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <h6 class="text-muted">Alergias</h6>
+                        <p class="mb-3">{{ paciente.alergias or 'No registradas' }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <h6 class="text-muted">Medicamentos Actuales</h6>
+                        <p class="mb-3">{{ paciente.medicamentos_actuales or 'Ninguno' }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <h6 class="text-muted">Enfermedades Sistémicas</h6>
+                        <p class="mb-3">{{ paciente.enfermedades_sistemicas or 'Ninguna' }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tabs de Información Clínica -->
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <!-- Nav tabs -->
+        <ul class="nav nav-tabs" id="clinicaTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="historias-tab" data-bs-toggle="tab" data-bs-target="#historias" type="button">
+                    <i class="fas fa-file-medical me-2"></i>Historias Clínicas ({{ historias|length }})
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="consultas-tab" data-bs-toggle="tab" data-bs-target="#consultas" type="button">
+                    <i class="fas fa-calendar-check me-2"></i>Consultas ({{ consultas|length }})
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="radiografias-tab" data-bs-toggle="tab" data-bs-target="#radiografias" type="button">
+                    <i class="fas fa-x-ray me-2"></i>Radiografías
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="tratamientos-tab" data-bs-toggle="tab" data-bs-target="#tratamientos" type="button">
+                    <i class="fas fa-tools me-2"></i>Tratamientos
+                </button>
+            </li>
+        </ul>
+
+        <!-- Tab panes -->
+        <div class="tab-content mt-3" id="clinicaTabsContent">
+            <!-- Historias Clínicas -->
+            <div class="tab-pane fade show active" id="historias" role="tabpanel">
+                {% if historias %}
+                    {% for historia in historias %}
+                    <div class="card mb-3">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <h6 class="card-title">
+                                    Historia Clínica #{{ historia.id }}
+                                    <span class="badge bg-{{ 'success' if historia.estado == 'activo' else 'secondary' }}">{{ historia.estado|title }}</span>
+                                </h6>
+                                <small class="text-muted">{{ historia.fecha_creacion.strftime('%d/%m/%Y %H:%M') }}</small>
+                            </div>
+                            <p class="card-text">
+                                <strong>Motivo:</strong> {{ historia.motivo_consulta or 'No especificado' }}<br>
+                                <strong>Diagnóstico:</strong> {{ historia.diagnostico_principal or 'Pendiente' }}
+                            </p>
+                            <div class="btn-group btn-group-sm">
+                                <a href="#" class="btn btn-outline-primary" onclick="verHistoria({{ historia.id }})">Ver Completa</a>
+                                <a href="#" class="btn btn-outline-success" onclick="agregarObservacion({{ historia.id }})">Nueva Observación</a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-file-medical fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">No hay historias clínicas registradas</p>
+                        <button class="btn btn-primary" onclick="crearHistoriaClinica({{ paciente.id }})">
+                            <i class="fas fa-plus me-2"></i>Crear Primera Historia Clínica
+                        </button>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Consultas -->
+            <div class="tab-pane fade" id="consultas" role="tabpanel">
+                {% if consultas %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Motivo</th>
+                                    <th>Estado</th>
+                                    <th>Odontólogo</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for consulta in consultas %}
+                                <tr>
+                                    <td>{{ consulta.fecha.strftime('%d/%m/%Y %H:%M') }}</td>
+                                    <td>{{ consulta.motivo or 'No especificado' }}</td>
+                                    <td><span class="badge bg-info">{{ consulta.estado|title }}</span></td>
+                                    <td>{{ consulta.odontologo.nombre_completo if consulta.odontologo else 'No asignado' }}</td>
+                                    <td>
+                                        <a href="#" class="btn btn-sm btn-outline-primary">Ver</a>
+                                        <a href="#" class="btn btn-sm btn-outline-success">Editar</a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">No hay consultas registradas</p>
+                        <button class="btn btn-success" onclick="nuevaConsulta({{ paciente.id }})">
+                            <i class="fas fa-plus me-2"></i>Programar Primera Consulta
+                        </button>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Radiografías -->
+            <div class="tab-pane fade" id="radiografias" role="tabpanel">
+                <div id="radiografias-container">
+                    <!-- Las radiografías se cargarán aquí mediante AJAX -->
+                    <div class="text-center py-5">
+                        <i class="fas fa-x-ray fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">No hay radiografías registradas</p>
+                        <button class="btn btn-info" onclick="subirRadiografia({{ paciente.id }})">
+                            <i class="fas fa-upload me-2"></i>Subir Radiografía
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tratamientos -->
+            <div class="tab-pane fade" id="tratamientos" role="tabpanel">
+                {% if cirugias or ortodoncias %}
+                    <h6>Cirugías</h6>
+                    {% for cirugia in cirugias %}
+                    <div class="card mb-2">
+                        <div class="card-body">
+                            <h6>{{ cirugia.tipo }}</h6>
+                            <p>{{ cirugia.descripcion }}</p>
+                            <small class="text-muted">{{ cirugia.fecha.strftime('%d/%m/%Y') }}</small>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    
+                    <h6 class="mt-4">Ortodoncia</h6>
+                    {% for ortodoncia in ortodoncias %}
+                    <div class="card mb-2">
+                        <div class="card-body">
+                            <h6>{{ ortodoncia.tipo_aparato }}</h6>
+                            <p>{{ ortodoncia.descripcion }}</p>
+                            <small class="text-muted">Inicio: {{ ortodoncia.fecha_inicio.strftime('%d/%m/%Y') }}</small>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-tools fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">No hay tratamientos registrados</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Funciones de JavaScript para las acciones rápidas
+function crearHistoriaClinica(pacienteId) {
+    window.location.href = '/historias/nueva?paciente_id=' + pacienteId;
+}
+
+function nuevaConsulta(pacienteId) {
+    window.location.href = '/consultas/nueva?paciente_id=' + pacienteId;
+}
+
+function subirRadiografia(pacienteId) {
+    // Aquí iría la lógica para subir radiografía
+    alert('Función para subir radiografía - Paciente: ' + pacienteId);
+}
+
+function verHistoria(historiaId) {
+    window.location.href = '/historias/' + historiaId + '/ver';
+}
+
+function agregarObservacion(historiaId) {
+    window.location.href = '/historias/' + historiaId + '/observacion';
+}
+</script>
+{% endblock %}
